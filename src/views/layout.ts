@@ -74,7 +74,7 @@ export function siteJsonLd(siteUrl: string): object {
         worksFor: { "@id": business },
         address: { "@type": "PostalAddress", addressLocality: "Montpellier", addressRegion: "Occitanie", addressCountry: "FR" },
         knowsAbout: skills.flatMap((s) => s.items),
-        sameAs: Object.values(profile.links),
+        sameAs: [profile.links.linkedin, profile.links.malt, profile.links.githubProfile],
       },
       {
         "@type": "ProfessionalService",
@@ -90,7 +90,7 @@ export function siteJsonLd(siteUrl: string): object {
         address: { "@type": "PostalAddress", addressLocality: "Montpellier", addressRegion: "Occitanie", addressCountry: "FR" },
         areaServed: [{ "@type": "City", name: "Montpellier" }, { "@type": "Country", name: "France" }],
         knowsAbout: skills.flatMap((s) => s.items),
-        sameAs: [profile.links.malt],
+        sameAs: [profile.links.malt, profile.links.linkedin],
       },
       {
         "@type": "WebSite",
@@ -139,6 +139,7 @@ function footer(): SafeHtml {
       </div>
       <p class="footer-links">
         <a href="${profile.links.github}" target="_blank" rel="noopener">${icon("github", 18)} GitHub</a>
+        <a href="${profile.links.linkedin}" target="_blank" rel="noopener">${icon("linkedin", 18)} LinkedIn</a>
         <a href="${profile.links.malt}" target="_blank" rel="noopener">Malt</a>
       </p>
     </div>

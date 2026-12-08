@@ -51,7 +51,11 @@ export const profile = {
     "Un interlocuteur unique, des points réguliers, des versions testables tout au long du projet " +
     "et un code propre, versionné, testé et documenté.",
   links: {
-    github: "https://github.com/Myrn-lua",
+    /** Dépôt du code de ce site (lien « GitHub » du pied de page). */
+    github: "https://github.com/Myrn-lua/portfolio",
+    /** Profil GitHub (donné à Google dans les données structurées, avec LinkedIn et Malt). */
+    githubProfile: "https://github.com/Myrn-lua",
+    linkedin: "https://www.linkedin.com/in/guillaume-mendez-dev/",
     malt: "https://www.malt.fr/profile/colorestudio",
   },
 } as const;

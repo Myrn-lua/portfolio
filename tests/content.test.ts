@@ -64,6 +64,13 @@ describe("pages", () => {
     expect(res.body).toContain('href="https://github.com/Myrn-lua/portfolio"');
   });
 
+  it("le pied de page renvoie vers le dépôt GitHub du site et vers LinkedIn", async () => {
+    const res = await app.inject({ method: "GET", url: "/" });
+    const footer = res.body.slice(res.body.indexOf('<footer class="site-footer">'));
+    expect(footer).toContain('href="https://github.com/Myrn-lua/portfolio"');
+    expect(footer).toContain('href="https://www.linkedin.com/in/guillaume-mendez-dev/"');
+  });
+
   it("donne à Google les informations de référencement (JSON-LD, Open Graph)", async () => {
     const res = await app.inject({ method: "GET", url: "/" });
     expect(res.body).toContain('<meta property="og:image" content="https://exemple.test/images/og-image.png">');

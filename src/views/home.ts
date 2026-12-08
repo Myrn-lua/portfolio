@@ -153,6 +153,7 @@ function contactSection(): SafeHtml {
       <div class="cta-actions">
         ${contactButton("Me contacter", "button button-light")}
         <a class="button button-outline-light" href="${profile.links.malt}" target="_blank" rel="noopener">Profil Malt</a>
+        <a class="button button-outline-light" href="${profile.links.linkedin}" target="_blank" rel="noopener">LinkedIn</a>
       </div>
     </div>
   </section>`;
