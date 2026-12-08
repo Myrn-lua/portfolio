@@ -44,6 +44,13 @@ npm run dev
 
 Ouvrir http://localhost:3000. Le serveur redémarre tout seul à chaque modification d'un fichier de `src/`.
 
+Problèmes fréquents :
+- **« Le port 3000 est déjà utilisé »** : le site tourne déjà dans un autre terminal. Fermez-le (Ctrl+C)
+  ou mettez `PORT=3001` dans `.env`.
+- **Accents mal affichés dans le terminal** (`d├®marrer` au lieu de `démarrer`) : la console Windows n'est pas
+  en UTF-8. Avant `npm run dev`, lancez `[Console]::OutputEncoding = [Text.Encoding]::UTF8`
+  (ou `chcp 65001`). Le site lui-même n'est pas touché.
+
 Sans configuration SMTP, les messages du formulaire s'affichent dans le terminal.
 Sans clé `ANTHROPIC_API_KEY`, le bouton de l'assistant IA n'apparaît pas.
 
