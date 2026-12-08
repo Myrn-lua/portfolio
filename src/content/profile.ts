@@ -108,7 +108,8 @@ export const projects = [
       "Développement à partir des maquettes Figma d'un designer.",
     ],
     stack: ["Python", "Django", "Django REST Framework", "API OpenAI", "Docker"],
-    url: "https://vimaax.com",
+    // Adresse provisoire du serveur, en attendant que le nom de domaine du projet soit branché.
+    url: "https://vimaax.94-125-162-16.sslip.io",
     linkLabel: "Voir le site",
     image: "/images/projects/vimaax.webp",
     status: "en ligne",
