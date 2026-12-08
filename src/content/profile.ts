@@ -36,10 +36,10 @@ export type Project = {
 
 export const profile = {
   name: "Guillaume Mendez",
-  company: "Co-Lore Studio",
+  company: "Colore Studio",
   title: "Développeur full-stack freelance",
-  /** Autres façons d'écrire le nom de l'entreprise (aide Google à faire le lien). */
-  companyAliases: ["Colore Studio", "Co-Lore", "CO-LORE"],
+  /** Autres façons d'écrire le nom de l'entreprise, dont l'ancienne « Colore Studio » (aide Google à faire le lien). */
+  companyAliases: ["Co-Lore Studio", "CoLore Studio", "Co-Lore", "CO-LORE"],
   location: "Montpellier – sur site jusqu'à 50 km ou télétravail",
   since: 2019,
   intro:
@@ -131,7 +131,7 @@ export const projects = [
   {
     slug: "moongrave",
     name: "Moongrave",
-    summary: "Tower defense roguelike sur PC, co-développé avec Jonathan Silvestre et publié sur Steam par Co-Lore Studio.",
+    summary: "Tower defense roguelike sur PC, co-développé avec Jonathan Silvestre et publié sur Steam par Colore Studio.",
     highlights: [
       "Gameplay, vagues d'ennemis, boss, interface et sauvegarde sous Godot (GDScript).",
       "Progression : économie, quêtes, recherches, modes de difficulté et classements.",

@@ -72,8 +72,8 @@ describe("pages", () => {
     const types = data["@graph"].map((item) => item["@type"]);
     expect(types).toEqual(expect.arrayContaining(["Person", "ProfessionalService", "WebSite"]));
     const business = data["@graph"].find((item) => item["@type"] === "ProfessionalService");
-    expect(business?.name).toBe("Co-Lore Studio");
-    expect(business?.alternateName).toContain("Colore Studio");
+    expect(business?.name).toBe("Colore Studio");
+    expect(business?.alternateName).toContain("Co-Lore Studio");
   });
 
   it("n'affiche pas le chatbot quand il n'est pas configuré", async () => {

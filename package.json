@@ -1,7 +1,7 @@
 {
-  "name": "co-lore-studio-portfolio",
+  "name": "colore-studio-portfolio",
   "version": "1.0.0",
-  "description": "Site personnel de Guillaume Mendez (Co-Lore Studio) : API REST Node.js / TypeScript avec Fastify, formulaire de contact SMTP et assistant IA.",
+  "description": "Site personnel de Guillaume Mendez (Colore Studio) : API REST Node.js / TypeScript avec Fastify, formulaire de contact SMTP et assistant IA.",
   "private": true,
   "type": "module",
   "engines": {
@@ -18,7 +18,7 @@
     "test:coverage": "vitest run --coverage",
     "check": "npm run lint && npm run typecheck && npm test"
   },
-  "author": "Guillaume Mendez – Co-Lore Studio",
+  "author": "Guillaume Mendez – Colore Studio",
   "license": "UNLICENSED",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",

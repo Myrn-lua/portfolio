@@ -152,8 +152,8 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
   // site.webmanifest : nom et icônes du site (onglet, écran d'accueil d'un téléphone).
   app.get("/site.webmanifest", async (_request, reply) => {
     return reply.type("application/manifest+json").send({
-      name: "Guillaume Mendez – Co-Lore Studio",
-      short_name: "Co-Lore Studio",
+      name: "Guillaume Mendez – Colore Studio",
+      short_name: "Colore Studio",
       lang: "fr",
       start_url: "/",
       display: "browser",

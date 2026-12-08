@@ -1,4 +1,4 @@
-# Portfolio – Guillaume Mendez (Co-Lore Studio)
+# Portfolio – Guillaume Mendez (Colore Studio)
 
 Mon site de développeur freelance, en ligne sur **https://colore-studio.fr**. Back-end **Node.js / TypeScript** avec **Fastify** :
 pages générées côté serveur, API REST validée, formulaire de contact (SMTP) et assistant IA (API Claude).

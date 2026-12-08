@@ -52,7 +52,7 @@ const JS_URL = `/js/main.js?v=${assetVersion("js/main.js")}`;
 
 /**
  * Données structurées communes (schema.org, format JSON-LD) : la personne, l'entreprise et le site.
- * Google s'en sert pour relier « Guillaume Mendez », « Co-Lore Studio » et les compétences au site.
+ * Google s'en sert pour relier « Guillaume Mendez », « Colore Studio » et les compétences au site.
  * Les « @id » permettent aux autres pages de faire référence à ces mêmes objets.
  */
 export function siteJsonLd(siteUrl: string): object {

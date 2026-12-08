@@ -10,7 +10,7 @@ Résultat : **https://colore-studio.fr**, en production sur un VPS, mis à jour 
 
 ## 0. Les objectifs
 
-- Un site professionnel pour mon activité freelance (Co-Lore Studio) : présentation, compétences,
+- Un site professionnel pour mon activité freelance (Colore Studio) : présentation, compétences,
   réalisations, contact, bien référencé sur Google.
 - Un back-end **Node.js / TypeScript** construit comme un projet d'entreprise : API REST validée,
   tests automatisés, logs structurés, intégration continue, Docker.
@@ -241,14 +241,14 @@ Ordre suivi, détaillé commande par commande dans [DEPLOY.md](DEPLOY.md) :
 
 ## 14. Le référencement (SEO)
 
-Objectif : être trouvé sur « Guillaume Mendez », « Co-Lore Studio » et sur les métiers (développeur full-stack,
+Objectif : être trouvé sur « Guillaume Mendez », « Colore Studio » et sur les métiers (développeur full-stack,
 Python / Django, Node.js / TypeScript, Flutter...).
 
 - **Rendu côté serveur** : Google reçoit directement le HTML complet, sans attendre de JavaScript.
 - **Titres et descriptions** propres à chaque page, un seul `h1` par page qui contient le nom et le métier,
   des titres `h2` / `h3` bien hiérarchisés.
 - **Données structurées schema.org** (`siteJsonLd` dans `views/layout.ts`) : une `Person` (Guillaume Mendez,
-  compétences, liens GitHub et Malt), un `ProfessionalService` (Co-Lore Studio, ses autres orthographes, SIRET,
+  compétences, liens GitHub et Malt), un `ProfessionalService` (Colore Studio, ses autres orthographes comme l'ancienne « Co-Lore Studio », SIRET,
   zone d'intervention) et le `WebSite`. La page Réalisations ajoute la liste des projets.
 - **Open Graph** : titre, texte et image (`public/images/og-image.png`, 1200 × 630) quand le lien est partagé
   sur LinkedIn, WhatsApp ou Slack.
