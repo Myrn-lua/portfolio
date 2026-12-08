@@ -1,6 +1,10 @@
-# docker-compose.yml — Lance le site dans un conteneur.
+# docker-compose.yml — Lance le site dans un conteneur (sur le serveur comme en local).
 #
-# En local :      docker compose up --build   puis ouvrir http://localhost:3000
+# Le conteneur rejoint le réseau Docker « shared-network », celui du reverse proxy nginx :
+# nginx peut ainsi lui transmettre les visiteurs en l'appelant par son nom (http://portfolio:3000).
+# Aucun port n'est ouvert vers Internet : seul nginx (ports 80/443) est exposé.
+#
+# En local, le plus simple reste `npm run dev` (pas besoin de Docker).
 # Les variables (SMTP, clé API...) sont lues dans le fichier .env (voir .env.example).
 services:
   portfolio:
@@ -11,7 +15,13 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-    ports:
-      # « 127.0.0.1: » : le port n'est ouvert que sur la machine elle-même.
-      # En production, c'est le reverse proxy nginx qui recevra les visiteurs.
-      - "127.0.0.1:3000:3000"
+      # Derrière nginx : on fait confiance à l'en-tête X-Forwarded-For pour connaître l'IP du visiteur.
+      TRUST_PROXY: "true"
+    # Pas de « ports: » : le site n'est joignable que par nginx, sur le réseau partagé.
+    # Pour le tester sur le serveur : docker compose exec portfolio wget -qO- http://127.0.0.1:3000/api/health
+    networks:
+      - shared-network
+
+networks:
+  shared-network:
+    external: true

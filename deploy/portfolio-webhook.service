@@ -1,0 +1,17 @@
+# /etc/systemd/system/portfolio-webhook.service
+# Lance deploy/webhook.py au démarrage du serveur et le relance s'il s'arrête.
+[Unit]
+Description=Webhook GitHub - deploiement du portfolio
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=root
+WorkingDirectory=/var/www/portfolio
+EnvironmentFile=/etc/portfolio-webhook.env
+ExecStart=/usr/bin/python3 /var/www/portfolio/deploy/webhook.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

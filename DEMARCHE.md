@@ -195,12 +195,28 @@ au lieu de renvoyer une erreur 400. Il a été corrigé dans `routes/chat.ts`.
 - `Dockerfile` en deux étapes : on compile le TypeScript, puis on garde seulement le JavaScript et les
   dépendances de production dans une image légère, lancée avec un utilisateur non-root.
 - `HEALTHCHECK` : Docker appelle `/api/health` pour savoir si le site va bien.
-- `docker-compose.yml` : lance le conteneur avec le `.env`.
+- `docker-compose.yml` : lance le conteneur avec le `.env`, sur le réseau Docker du reverse proxy Nginx.
 
-## 12. Prochaines étapes
+## 12. Le déploiement continu
 
-- [ ] Relire et ajuster les textes de `src/content/profile.ts` (et le lien Steam exact de Moongrave).
-- [ ] Ajouter une clé `ANTHROPIC_API_KEY` dans `.env` pour essayer le chatbot en local.
+Objectif : un `git push` suffit pour mettre le site à jour, **mais seulement si les tests passent**.
+
+1. GitHub Actions lance la CI (section 10).
+2. Quand elle est terminée, GitHub envoie un **webhook** (événement `workflow_run`) au serveur.
+3. `deploy/webhook.py` (petit serveur Python) vérifie la **signature HMAC** du message (secret partagé avec
+   GitHub), puis regarde le résultat : CI réussie sur `main` → il lance `deploy/deploy.sh` ; sinon il ne fait rien.
+4. `deploy.sh` place le code sur le commit exact qui a été testé, reconstruit l'image, relance le conteneur
+   et attend que Docker le déclare « healthy ». En cas de problème, il affiche les logs et la commande de retour arrière.
+
+Avantage par rapport à un déploiement à chaque push : un commit qui casse les tests n'arrive jamais en ligne.
+Et aucun mot de passe du serveur n'est stocké chez GitHub (c'est le serveur qui va chercher le code).
+Toutes les commandes : [DEPLOY.md](DEPLOY.md).
+
+## 13. Prochaines étapes
+
+- [x] Relire et ajuster les textes de `src/content/profile.ts` (et le lien Steam exact de Moongrave).
+- [x] Ajouter une clé `ANTHROPIC_API_KEY` dans `.env` pour essayer le chatbot en local.
 - [ ] Configurer le SMTP (Gmail + mot de passe d'application) et tester un vrai envoi.
 - [ ] Créer le dépôt GitHub et pousser le code : la CI se lancera toute seule.
-- [ ] Choisir un nom de domaine, puis mettre en ligne sur le VPS (voir README, section « Mise en ligne »).
+- [ ] Mettre en ligne sur le VPS avec le déploiement automatique : voir [DEPLOY.md](DEPLOY.md).
+- [ ] Choisir un nom de domaine (le site démarre sur une adresse provisoire en sslip.io).

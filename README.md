@@ -112,15 +112,19 @@ tests/                   tests Vitest (l'application est testée sans réseau, a
 
 Modifier un texte du site : `src/content/profile.ts`. Modifier l'apparence : `public/css/style.css`.
 
-## Mise en ligne (plus tard)
+## Mise en ligne et déploiement continu
 
-Même modèle que mes autres sites sur le VPS (voir le projet Margot Coesnon) :
+Le site tourne sur un VPS dans Docker, derrière un reverse proxy Nginx (HTTPS Let's Encrypt).
+À chaque `git push` sur `main`, GitHub Actions lance la CI ; **si elle réussit**, GitHub prévient le serveur
+par un webhook signé (`deploy/webhook.py`) qui lance `deploy/deploy.sh` : mise à jour du code sur le commit
+testé, reconstruction de l'image, vérification que le conteneur est « healthy ».
 
-1. Créer le dépôt GitHub et pousser le code (`git push`) : la CI vérifie chaque commit.
-2. Sur le serveur : cloner le dépôt dans `/var/www/portfolio`, créer le `.env`
-   (avec `NODE_ENV=production`, `TRUST_PROXY=true`, `SITE_URL=https://...`), puis `docker compose up -d --build`.
-3. Brancher le conteneur sur le réseau `shared-network` du reverse proxy nginx et ajouter un fichier
-   de configuration nginx pour le domaine, puis le certificat HTTPS avec certbot.
-4. Mises à jour automatiques : webhook GitHub → script `deploy.sh` qui fait `git pull` et reconstruit l'image.
+Toutes les étapes d'installation : [DEPLOY.md](DEPLOY.md).
 
-Ces fichiers de déploiement (config nginx, webhook) seront ajoutés au moment de la mise en ligne.
+```
+deploy/deploy.sh                  mise à jour du site sur le serveur
+deploy/webhook.py                 reçoit le webhook GitHub (signature vérifiée) et lance deploy.sh
+deploy/portfolio-webhook.service  service systemd du webhook
+nginx/portfolio-http.conf         reverse proxy, étape 1 (obtention du certificat)
+nginx/portfolio-https.conf        reverse proxy, configuration HTTPS définitive
+```
