@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { createTestApp, FakeAssistant } from "./helpers.js";
 import { buildSystemPrompt, DailyQuota } from "../src/services/assistant.js";
+import { projects } from "../src/content/profile.js";
 
 const question = { messages: [{ role: "user", content: "A-t-il déjà fait des API REST ?" }] };
 
@@ -92,5 +93,13 @@ describe("buildSystemPrompt", () => {
     expect(prompt).toContain("Guillaume Mendez");
     expect(prompt).toContain("Moongrave");
     expect(prompt).toContain("formulaire de contact");
+  });
+
+  it("présente Next.js / React comme des notions, sans projet associé", () => {
+    const prompt = buildSystemPrompt();
+    expect(prompt).toContain("Next.js / React (notions, en apprentissage)");
+    expect(prompt).toContain("jamais comme une compétence confirmée");
+    // Aucun projet n'utilise Next.js ou React.
+    for (const project of projects) expect(project.stack.join(" ")).not.toMatch(/next|react/i);
   });
 });
