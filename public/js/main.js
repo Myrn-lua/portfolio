@@ -1,14 +1,18 @@
 /*
  * main.js — JavaScript exécuté dans le navigateur.
  *
- * Deux parties :
- *   1. Le formulaire de contact : envoie les données à l'API POST /api/contact avec fetch()
- *      et affiche le résultat (succès ou erreurs par champ) sans recharger la page.
- *   2. Le chatbot : envoie la conversation à POST /api/chat et affiche les réponses.
+ * Quatre parties :
+ *   1. Petits effets : ombre sous l'en-tête au défilement, apparition des blocs.
+ *   2. La fenêtre de contact : s'ouvre avec tous les boutons « Me contacter ».
+ *   3. L'envoi du formulaire à l'API POST /api/contact (sans recharger la page).
+ *   4. Le chatbot : envoie la conversation à POST /api/chat et affiche les réponses.
  *
  * Pas de framework : du JavaScript « natif », chargé avec l'attribut defer (après le HTML).
  */
 "use strict";
+
+// Indique au CSS que JavaScript fonctionne (sinon, les blocs animés restent simplement visibles).
+document.documentElement.classList.add("js");
 
 /** Envoie un objet en JSON à l'API et renvoie { ok, status, data }. */
 async function postJson(url, body) {
@@ -23,65 +27,145 @@ async function postJson(url, body) {
 }
 
 /* ======================================================================
- * 1. Formulaire de contact
+ * 1. Petits effets
  * ====================================================================== */
-const contactForm = document.querySelector(".contact-form");
 
-if (contactForm) {
-  const status = contactForm.querySelector(".form-status");
-  const button = contactForm.querySelector("button[type=submit]");
+// Ombre sous l'en-tête dès qu'on a fait défiler la page.
+const siteHeader = document.querySelector(".site-header");
+function updateHeader() {
+  siteHeader.classList.toggle("scrolled", window.scrollY > 10);
+}
+window.addEventListener("scroll", updateHeader, { passive: true });
+updateHeader();
 
-  /** Efface les erreurs affichées lors d'un envoi précédent. */
-  function clearErrors() {
-    contactForm.querySelectorAll(".field-error").forEach((el) => el.remove());
-    contactForm.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
-    status.textContent = "";
-    status.className = "form-status";
-  }
+// Apparition en douceur des blocs .reveal quand ils entrent dans l'écran.
+// IntersectionObserver prévient quand un élément devient visible (plus léger qu'écouter le défilement).
+const revealBlocks = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target); // on n'anime qu'une fois
+        }
+      });
+    },
+    { threshold: 0.12 },
+  );
+  revealBlocks.forEach((block) => observer.observe(block));
+} else {
+  revealBlocks.forEach((block) => block.classList.add("visible"));
+}
 
-  /** Affiche un message d'erreur sous le champ concerné. */
-  function showFieldError(fieldName, message) {
-    const input = contactForm.elements.namedItem(fieldName);
-    if (!input) return;
-    input.setAttribute("aria-invalid", "true");
-    const error = document.createElement("p");
-    error.className = "field-error";
-    error.textContent = message; // textContent (et pas innerHTML) : aucun risque d'injecter du HTML
-    input.after(error);
-  }
-
-  contactForm.addEventListener("submit", async (event) => {
-    event.preventDefault(); // on empêche l'envoi « classique » qui rechargerait la page
-    clearErrors();
-
-    // FormData lit tous les champs du formulaire ; Object.fromEntries en fait un objet simple.
-    const values = Object.fromEntries(new FormData(contactForm));
-
-    button.disabled = true;
-    button.textContent = "Envoi en cours...";
-    try {
-      const { ok, data } = await postJson("/api/contact", values);
-      if (ok) {
-        contactForm.reset();
-        status.textContent = "Merci ! Votre message est bien parti. Je vous réponds rapidement.";
-        status.classList.add("ok");
-      } else {
-        (data.errors || []).forEach((e) => showFieldError(e.field, e.message));
-        status.textContent = data.error || "Une erreur est survenue.";
-        status.classList.add("error");
-      }
-    } catch {
-      status.textContent = "Connexion impossible. Vérifiez votre réseau et réessayez.";
-      status.classList.add("error");
-    } finally {
-      button.disabled = false;
-      button.textContent = "Envoyer le message";
-    }
-  });
+/** Affiche un petit message en bas de l'écran pendant quelques secondes. */
+const toast = document.querySelector(".toast");
+let toastTimer;
+function showToast(message) {
+  toast.innerHTML =
+    '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  toast.append(message); // append(texte) : le message est ajouté comme texte, jamais comme HTML
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (toast.hidden = true), 5000);
 }
 
 /* ======================================================================
- * 2. Chatbot IA (présent seulement si le serveur a une clé API)
+ * 2. Fenêtre de contact
+ * ====================================================================== */
+const dialog = document.querySelector("#contact-dialog");
+const contactForm = dialog.querySelector(".contact-form");
+
+function openContact(event) {
+  event?.preventDefault(); // le lien « #contact » ne fait plus défiler la page
+  // showModal() : fonction native du <dialog>, qui affiche la fenêtre par-dessus la page
+  // et bloque le reste (le focus clavier reste dans la fenêtre).
+  dialog.showModal();
+  document.body.style.overflow = "hidden"; // empêche la page de défiler derrière
+  contactForm.elements.namedItem("name").focus();
+}
+
+function closeContact() {
+  dialog.close();
+}
+
+// Tous les éléments avec l'attribut data-open-contact ouvrent la fenêtre.
+document.querySelectorAll("[data-open-contact]").forEach((el) => el.addEventListener("click", openContact));
+dialog.querySelector(".modal-close").addEventListener("click", closeContact);
+
+// Clic sur le voile sombre (en dehors du contenu) : on ferme.
+dialog.addEventListener("click", (event) => {
+  if (event.target === dialog) closeContact();
+});
+
+// L'événement « close » arrive aussi avec la touche Échap : on remet la page dans son état normal.
+dialog.addEventListener("close", () => {
+  document.body.style.overflow = "";
+  if (location.hash === "#contact") history.replaceState(null, "", location.pathname);
+});
+
+// Lien direct vers https://.../#contact (depuis un email, un CV...) : on ouvre la fenêtre.
+if (location.hash === "#contact") openContact();
+
+/* ======================================================================
+ * 3. Envoi du formulaire de contact
+ * ====================================================================== */
+const formStatus = contactForm.querySelector(".form-status");
+const submitButton = contactForm.querySelector("button[type=submit]");
+const submitLabel = submitButton.innerHTML;
+
+/** Efface les erreurs affichées lors d'un envoi précédent. */
+function clearErrors() {
+  contactForm.querySelectorAll(".field-error").forEach((el) => el.remove());
+  contactForm.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+  formStatus.textContent = "";
+  formStatus.className = "form-status";
+}
+
+/** Affiche un message d'erreur sous le champ concerné. */
+function showFieldError(fieldName, message) {
+  const input = contactForm.elements.namedItem(fieldName);
+  if (!input) return;
+  input.setAttribute("aria-invalid", "true");
+  const error = document.createElement("p");
+  error.className = "field-error";
+  error.textContent = message; // textContent (et pas innerHTML) : aucun risque d'injecter du HTML
+  input.after(error);
+}
+
+contactForm.addEventListener("submit", async (event) => {
+  event.preventDefault(); // on empêche l'envoi « classique » qui rechargerait la page
+  clearErrors();
+
+  // FormData lit tous les champs du formulaire ; Object.fromEntries en fait un objet simple.
+  const values = Object.fromEntries(new FormData(contactForm));
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Envoi en cours...";
+  try {
+    const { ok, data } = await postJson("/api/contact", values);
+    if (ok) {
+      contactForm.reset();
+      closeContact();
+      showToast("Merci ! Votre message est bien parti. Je vous réponds rapidement.");
+    } else {
+      (data.errors || []).forEach((e) => showFieldError(e.field, e.message));
+      formStatus.textContent = data.error || "Une erreur est survenue.";
+      formStatus.classList.add("error");
+      contactForm.querySelector("[aria-invalid]")?.focus(); // place le curseur sur le premier champ en erreur
+    }
+  } catch {
+    formStatus.textContent = "Connexion impossible. Vérifiez votre réseau et réessayez.";
+    formStatus.classList.add("error");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.innerHTML = submitLabel;
+  }
+});
+
+/* ======================================================================
+ * 4. Chatbot IA (présent seulement si le serveur a une clé API)
  * ====================================================================== */
 const chatToggle = document.querySelector(".chat-toggle");
 const chatPanel = document.querySelector(".chat-panel");
@@ -112,9 +196,9 @@ if (chatToggle && chatPanel) {
 
   chatToggle.addEventListener("click", () => openChat(true));
   chatPanel.querySelector(".chat-close").addEventListener("click", () => openChat(false));
-  // La touche Échap ferme le chatbot.
+  // La touche Échap ferme le chatbot (sauf si la fenêtre de contact est ouverte : elle passe d'abord).
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !chatPanel.hidden) openChat(false);
+    if (e.key === "Escape" && !chatPanel.hidden && !dialog.open) openChat(false);
   });
 
   chatForm.addEventListener("submit", async (event) => {
@@ -130,7 +214,10 @@ if (chatToggle && chatPanel) {
 
     try {
       // On n'envoie que les 11 derniers messages (le serveur en accepte 12 au maximum).
-      const { ok, data } = await postJson("/api/chat", { messages: history.slice(-11) });
+      // La conversation envoyée doit commencer par une question : on retire une éventuelle réponse en tête.
+      const recent = history.slice(-11);
+      if (recent[0]?.role === "assistant") recent.shift();
+      const { ok, data } = await postJson("/api/chat", { messages: recent });
       pending.remove();
       if (ok) {
         addMessage(data.reply, "bot");

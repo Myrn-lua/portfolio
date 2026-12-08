@@ -25,6 +25,14 @@ describe("pages", () => {
     expect(res.headers["content-security-policy"]).toContain("default-src 'self'");
   });
 
+  it("contient la fenêtre de contact et les boutons qui l'ouvrent", async () => {
+    const res = await app.inject({ method: "GET", url: "/" });
+    expect(res.body).toContain('<dialog class="modal" id="contact-dialog"');
+    // Au moins 3 boutons « Me contacter » / « Parlons de votre projet » (en-tête, haut de page, bandeau).
+    expect(res.body.match(/data-open-contact/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(res.body).toContain('id="methode"');
+  });
+
   it("n'affiche pas le chatbot quand il n'est pas configuré", async () => {
     const res = await app.inject({ method: "GET", url: "/" });
     expect(res.body).not.toContain("chat-panel");

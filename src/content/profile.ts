@@ -10,6 +10,7 @@
  * « as const satisfies ... » : TypeScript vérifie que les données ont la bonne forme,
  * tout en gardant les valeurs exactes (utile pour l'autocomplétion).
  */
+import type { IconName } from "../views/icons.js";
 
 /** Un projet présenté dans la section « Réalisations ». */
 export type Project = {
@@ -46,14 +47,22 @@ export const profile = {
   },
 } as const;
 
-/** Compétences, regroupées par domaine. */
-export const skills: { domain: string; items: string[] }[] = [
-  { domain: "Back-end", items: ["Node.js", "TypeScript", "Fastify", "Python", "Django", "Django REST Framework", "Flask", "API REST"] },
-  { domain: "Front-end", items: ["Next.js", "React", "Angular", "HTML / CSS", "JavaScript"] },
-  { domain: "Mobile", items: ["Flutter", "Dart", "iOS", "Android"] },
-  { domain: "IA & intégrations", items: ["API Claude (Anthropic)", "Chatbots", "Webhooks", "SMTP / emails", "Services tiers"] },
-  { domain: "Qualité & DevOps", items: ["Tests automatisés (Vitest, Pytest)", "ESLint", "Git / GitHub", "GitHub Actions", "Docker", "Nginx", "Linux (VPS)"] },
-  { domain: "Jeu vidéo", items: ["Godot", "GDScript", "Steamworks"] },
+/** Compétences, regroupées par domaine. `icon` : nom d'une icône de src/views/icons.ts. */
+export const skills: { domain: string; icon: IconName; items: string[] }[] = [
+  { domain: "Back-end & API", icon: "server", items: ["Node.js", "TypeScript", "Fastify", "Python", "Django", "Django REST Framework", "Flask", "API REST"] },
+  { domain: "Front-end", icon: "monitor", items: ["Next.js", "React", "Angular", "HTML / CSS", "JavaScript"] },
+  { domain: "Mobile", icon: "phone", items: ["Flutter", "Dart", "iOS", "Android"] },
+  { domain: "IA & intégrations", icon: "bot", items: ["API Claude (Anthropic)", "Chatbots", "Webhooks", "SMTP / emails", "Services tiers"] },
+  { domain: "Qualité & DevOps", icon: "shield", items: ["Tests automatisés (Vitest, Pytest)", "ESLint", "Git / GitHub", "GitHub Actions", "Docker", "Nginx", "Linux (VPS)"] },
+  { domain: "Jeu vidéo", icon: "gamepad", items: ["Godot", "GDScript", "Steamworks"] },
+];
+
+/** Les étapes d'un projet avec moi (section « Méthode »). */
+export const processSteps: { title: string; text: string }[] = [
+  { title: "Cadrage", text: "On clarifie le besoin, les priorités et le budget. Vous recevez un devis et un planning clairs." },
+  { title: "Développement", text: "Des versions testables tout au long du projet, avec des points réguliers pour ajuster." },
+  { title: "Tests & mise en ligne", text: "Tests automatisés, déploiement sur un serveur sécurisé (Docker, HTTPS) et documentation." },
+  { title: "Suivi", text: "Maintenance, corrections et évolutions : je reste votre interlocuteur après la livraison." },
 ];
 
 export const projects = [

@@ -77,13 +77,37 @@ Trois idées importantes :
 
 ## 4. Le contenu et la page
 
-- Tous les textes sont dans `src/content/profile.ts`. Ils servent à la page, à l'API (`/api/projects`)
+- Tous les textes sont dans `src/content/profile.ts` (y compris les étapes de la section « Méthode »). Ils servent à la page, à l'API (`/api/projects`)
   et au chatbot. Un seul endroit à modifier.
 - La page est générée par le serveur (`views/home.ts`) avec une petite fonction `html` (`views/html.ts`).
   Elle **échappe** automatiquement chaque valeur (`<` devient `&lt;`) pour éviter les failles XSS
   (injection de code dans la page).
-- `public/css/style.css` : style sobre, accent bleu du CV, variables CSS en haut du fichier.
-- `public/js/main.js` : seulement l'interactif (envoi du formulaire et chatbot avec `fetch`).
+- `public/css/style.css` : style clair et moderne (voir section suivante).
+- `public/js/main.js` : seulement l'interactif (fenêtre de contact, chatbot, animations).
+
+### Le design
+
+- **Polices** Inter (texte) et JetBrains Mono (code), copiées dans `public/fonts/` : aucune requête vers Google Fonts,
+  donc plus rapide et rien à déclarer côté RGPD. Licence libre SIL OFL.
+- **Couleurs** : le bleu du CV, avec un dégradé bleu → violet pour les touches d'accent. Toutes les couleurs sont
+  des variables en haut du CSS (`--accent`, `--violet`...).
+- **Haut de page** : un fond quadrillé avec deux halos de couleur, et à droite une « fenêtre de code » qui montre
+  un vrai appel à l'API du site. Elle montre le métier en un coup d'œil.
+- **Icônes** : dessinées en SVG directement dans le code (`src/views/icons.ts`), sans fichier image.
+- **Projets** : chaque carte a un bandeau coloré propre au projet (classes `.cover-vimaax`, `.cover-moongrave`...).
+- **Animations** : les blocs apparaissent en douceur au défilement (`IntersectionObserver`). Elles sont coupées
+  si le système demande de réduire les animations, et sans JavaScript tout reste simplement visible.
+- **Responsive** : sur téléphone, une seule colonne, le chatbot devient un bouton rond et la fenêtre de contact
+  s'ouvre depuis le bas de l'écran.
+
+### La fenêtre de contact
+
+Comme sur Margot Coesnon et ApRCENCIEL, le formulaire s'ouvre dans une fenêtre par-dessus la page.
+- Tous les boutons « Me contacter » ont l'attribut `data-open-contact` : `main.js` les relie à la fenêtre.
+- On utilise l'élément HTML natif `<dialog>` avec `showModal()` : le navigateur gère le voile sombre,
+  la touche Échap et le focus clavier (accessibilité) sans code supplémentaire.
+- Un lien direct vers `/#contact` (dans un email ou le CV) ouvre la fenêtre automatiquement.
+- Après l'envoi, la fenêtre se ferme et une notification (« toast ») confirme en bas de l'écran.
 
 ## 5. L'API REST
 
