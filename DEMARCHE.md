@@ -94,7 +94,10 @@ Trois idées importantes :
 - **Haut de page** : un fond quadrillé avec deux halos de couleur, et à droite une « fenêtre de code » qui montre
   un vrai appel à l'API du site. Elle montre le métier en un coup d'œil.
 - **Icônes** : dessinées en SVG directement dans le code (`src/views/icons.ts`), sans fichier image.
-- **Projets** : chaque carte a un bandeau coloré propre au projet (classes `.cover-vimaax`, `.cover-moongrave`...).
+- **Projets** : chaque carte montre une capture d'écran du site (`public/images/projects/`, format WebP 800 × 450,
+  20 à 50 Ko chacune), avec un voile sombre en bas pour lire le nom. Sans image, la carte garde un bandeau coloré
+  (classes `.cover-vimaax`, `.cover-moongrave`...). Pour changer une capture : remplacer le fichier `.webp`
+  du même nom, ou changer le champ `image` du projet dans `src/content/profile.ts`.
 - **Animations** : les blocs apparaissent en douceur au défilement (`IntersectionObserver`). Elles sont coupées
   si le système demande de réduire les animations, et sans JavaScript tout reste simplement visible.
 - **Responsive** : sur téléphone, une seule colonne, le chatbot devient un bouton rond et la fenêtre de contact

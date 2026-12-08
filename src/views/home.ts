@@ -119,11 +119,16 @@ function skillsSection(): SafeHtml {
   </section>`;
 }
 
-/** Carte d'un projet : bandeau coloré (propre à chaque projet) puis le détail. */
+/**
+ * Carte d'un projet : capture d'écran (ou bandeau coloré s'il n'y en a pas) puis le détail.
+ * loading="lazy" : le navigateur ne charge l'image que lorsqu'elle approche de l'écran.
+ * width/height : réservent la place de l'image, pour que la page ne « saute » pas au chargement.
+ */
 function projectCard(p: Project): SafeHtml {
   return html`
     <article class="card project reveal" id="projet-${p.slug}">
-      <div class="project-cover cover-${p.slug}" aria-hidden="true">
+      <div class="project-cover cover-${p.slug}${p.image ? " has-image" : ""}" aria-hidden="true">
+        ${p.image && html`<img src="${p.image}" alt="" width="800" height="450" loading="lazy" decoding="async">`}
         <span class="cover-icon">${icon(CATEGORY_ICON[p.category], 28)}</span>
         <span class="cover-name">${p.name}</span>
       </div>

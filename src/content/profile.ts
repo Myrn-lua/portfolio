@@ -24,6 +24,8 @@ export type Project = {
   stack: string[];
   /** Lien public (site, page Steam...). Absent si le projet n'est pas en ligne. */
   url?: string;
+  /** Capture d'écran (dans public/images/projects/), 800 × 450. Sans image : bandeau coloré seul. */
+  image?: string;
   status: "en ligne" | "en cours" | "démo";
   category: "web" | "mobile" | "jeu vidéo";
 };
@@ -77,20 +79,22 @@ export const projects = [
     ],
     stack: ["Flutter", "Dart", "Django", "Django REST Framework", "Docker"],
     url: "https://vimaax.com",
+    image: "/images/projects/vimaax.webp",
     status: "en cours",
     category: "mobile",
   },
   {
     slug: "moongrave",
     name: "Moongrave",
-    summary: "Tower defense sur PC, conçu, développé et publié seul, en vente sur Steam.",
+    summary: "Tower defense roguelike sur PC, co-développé avec Jonathan Silvestre et publié sur Steam par Co-Lore Studio.",
     highlights: [
       "Gameplay, vagues d'ennemis, boss, interface et sauvegarde sous Godot (GDScript).",
       "Progression : économie, quêtes, recherches, modes de difficulté et classements.",
       "Intégration Steam (succès, démo), traduction français / anglais, tests automatisés.",
     ],
     stack: ["Godot", "GDScript", "Steamworks"],
-    url: "https://store.steampowered.com/search/?term=Moongrave",
+    url: "https://store.steampowered.com/app/2386300/Moongrave/",
+    image: "/images/projects/moongrave.webp",
     status: "en ligne",
     category: "jeu vidéo",
   },
@@ -101,6 +105,7 @@ export const projects = [
     highlights: ["Catalogue produits, panier et back-office d'administration.", "Hébergée sur VPS avec Docker et Nginx."],
     stack: ["Python", "Django", "Docker"],
     url: "https://yukibeauty.shop",
+    image: "/images/projects/yuki-beauty.webp",
     status: "démo",
     category: "web",
   },
@@ -111,6 +116,7 @@ export const projects = [
     highlights: ["Formulaire de devis avec envoi de photo, traité par une API Flask.", "Appel en un clic, site rapide et bien référencé."],
     stack: ["HTML", "CSS", "JavaScript", "Flask"],
     url: "https://aprcenciel.com",
+    image: "/images/projects/aprcenciel.webp",
     status: "en ligne",
     category: "web",
   },
@@ -124,6 +130,7 @@ export const projects = [
     ],
     stack: ["HTML", "CSS", "JavaScript", "Flask", "Docker", "Nginx"],
     url: "https://margotcoesnon.fr",
+    image: "/images/projects/margot-coesnon.webp",
     status: "en ligne",
     category: "web",
   },
@@ -138,6 +145,7 @@ export const projects = [
     ],
     stack: ["Node.js", "TypeScript", "Fastify", "Zod", "Vitest", "Docker", "GitHub Actions"],
     url: "https://github.com/Myrn-lua",
+    image: "/images/projects/portfolio.webp",
     status: "en ligne",
     category: "web",
   },

@@ -166,6 +166,13 @@ nav > a:not(.button):hover { color: var(--ink); }
   padding: 1.1rem 1.3rem; color: #fff; overflow: hidden; }
 .project-cover::after { content: ""; position: absolute; inset: 0;
   background: radial-gradient(circle at 85% 15%, rgb(255 255 255 / 30%), transparent 45%); }
+/* Avec une capture d'écran : format 16:9, image en fond, voile sombre en bas pour lire le nom */
+.project-cover.has-image { height: auto; aspect-ratio: 16 / 9; }
+.project-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top;
+  transition: transform .5s ease; }
+.project:hover .project-cover img { transform: scale(1.04); } /* léger zoom au survol de la carte */
+.project-cover.has-image::after { z-index: 0; background: linear-gradient(180deg, rgb(11 21 48 / 5%) 25%, rgb(11 21 48 / 92%)); }
+.project-cover.has-image .cover-name { text-shadow: 0 2px 12px rgb(0 0 0 / 45%); }
 .cover-name { position: relative; z-index: 1; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
 .cover-icon { position: relative; z-index: 1; order: 2; display: grid; place-items: center; width: 48px; height: 48px;
   border-radius: 12px; background: rgb(255 255 255 / 18%); backdrop-filter: blur(4px); }
