@@ -54,7 +54,7 @@ export const skills: { domain: string; icon: IconName; items: string[] }[] = [
   { domain: "Back-end & API", icon: "server", items: ["Node.js", "TypeScript", "Fastify", "Python", "Django", "Django REST Framework", "Flask", "API REST"] },
   { domain: "Front-end", icon: "monitor", items: ["Next.js", "React", "Angular", "HTML / CSS", "JavaScript"] },
   { domain: "Mobile", icon: "phone", items: ["Flutter", "Dart", "iOS", "Android"] },
-  { domain: "IA & intégrations", icon: "bot", items: ["API Claude (Anthropic)", "Chatbots", "Webhooks", "SMTP / emails", "Services tiers"] },
+  { domain: "IA & intégrations", icon: "bot", items: ["API OpenAI", "API Claude (Anthropic)", "Chatbots", "Webhooks", "SMTP / emails", "Services tiers"] },
   { domain: "Qualité & DevOps", icon: "shield", items: ["Tests automatisés (Vitest, Pytest)", "ESLint", "Git / GitHub", "GitHub Actions", "Docker", "Nginx", "Linux (VPS)"] },
   { domain: "Jeu vidéo", icon: "gamepad", items: ["Godot", "GDScript", "Steamworks"] },
 ];
@@ -77,7 +77,7 @@ export const projects = [
       "Même compte sur le web et le mobile, back-office d'administration.",
       "Développement à partir des maquettes Figma d'un designer.",
     ],
-    stack: ["Flutter", "Dart", "Django", "Django REST Framework", "Docker"],
+    stack: ["Flutter", "Dart", "Django", "Django REST Framework", "API OpenAI", "Docker"],
     url: "https://vimaax.com",
     image: "/images/projects/vimaax.webp",
     status: "en cours",
