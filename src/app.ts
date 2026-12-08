@@ -24,6 +24,7 @@ import { contactRoutes } from "./routes/contact.js";
 import { chatRoutes } from "./routes/chat.js";
 import { renderHome } from "./views/home.js";
 import { renderLegal } from "./views/legal.js";
+import { renderRealisations } from "./views/realisations.js";
 
 /** Dépendances qu'on peut remplacer (surtout dans les tests). */
 export type AppDeps = {
@@ -35,6 +36,15 @@ export type AppDeps = {
 // Dossier « public » (CSS, JS, images). En ES modules, __dirname n'existe pas :
 // on le recalcule à partir de l'URL du fichier courant. src/ et dist/ sont au même niveau que public/.
 const publicDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "public");
+
+/** Pages listées dans le sitemap (priority : importance relative, de 0 à 1). */
+const SITEMAP_PAGES = [
+  { path: "/", priority: "1.0" },
+  { path: "/realisations", priority: "0.8" },
+];
+
+/** Date de dernière mise à jour du contenu, annoncée à Google dans le sitemap (à changer quand on modifie les textes). */
+const CONTENT_UPDATED = "2026-12-08";
 
 /** Réglages des logs (bibliothèque Pino, intégrée à Fastify). */
 function loggerOptions(config: Config): FastifyServerOptions["logger"] {
@@ -112,20 +122,48 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
     return reply.type("text/html; charset=utf-8").send(renderHome({ siteUrl: config.siteUrl, chatEnabled: Boolean(assistant) }));
   });
 
+  app.get("/realisations", async (_request, reply) => {
+    return reply.type("text/html; charset=utf-8").send(renderRealisations({ siteUrl: config.siteUrl, chatEnabled: Boolean(assistant) }));
+  });
+
   app.get("/mentions-legales", async (_request, reply) => {
     return reply.type("text/html; charset=utf-8").send(renderLegal({ siteUrl: config.siteUrl, chatEnabled: Boolean(assistant) }));
   });
 
+  // --- Référencement (SEO) ---
+  // robots.txt : autorise Google partout sauf l'API (des données JSON, inutiles dans les résultats de recherche)
+  // et indique où trouver le plan du site.
   app.get("/robots.txt", async (_request, reply) => {
-    return reply.type("text/plain").send(`User-agent: *\nAllow: /\nSitemap: ${config.siteUrl}/sitemap.xml\n`);
+    return reply.type("text/plain").send(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${config.siteUrl}/sitemap.xml\n`);
   });
 
+  // sitemap.xml : la liste des pages à indexer. Les mentions légales n'y sont pas (page « noindex »).
   app.get("/sitemap.xml", async (_request, reply) => {
+    const urls = SITEMAP_PAGES.map(
+      (page) =>
+        `  <url>\n    <loc>${config.siteUrl}${page.path}</loc>\n    <lastmod>${CONTENT_UPDATED}</lastmod>\n` +
+        `    <priority>${page.priority}</priority>\n  </url>`,
+    );
     return reply
       .type("application/xml")
-      .send(
-        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${config.siteUrl}/</loc></url><url><loc>${config.siteUrl}/mentions-legales</loc></url></urlset>\n`,
-      );
+      .send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
+  });
+
+  // site.webmanifest : nom et icônes du site (onglet, écran d'accueil d'un téléphone).
+  app.get("/site.webmanifest", async (_request, reply) => {
+    return reply.type("application/manifest+json").send({
+      name: "Guillaume Mendez – Co-Lore Studio",
+      short_name: "Co-Lore Studio",
+      lang: "fr",
+      start_url: "/",
+      display: "browser",
+      theme_color: "#2f5bd3",
+      background_color: "#ffffff",
+      icons: [
+        { src: "/images/icon-192.png", sizes: "192x192", type: "image/png" },
+        { src: "/images/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+    });
   });
 
   // --- Page ou réponse 404 ---

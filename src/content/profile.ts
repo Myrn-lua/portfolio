@@ -3,7 +3,7 @@
  *
  * Pour modifier le contenu (présentation, compétences, projets), c'est ICI qu'il faut aller :
  * pas besoin de toucher au HTML. Ces données servent à trois choses :
- *   1. générer la page d'accueil (src/views/home.ts) ;
+ *   1. générer les pages (accueil, réalisations) et les informations pour Google (SEO) ;
  *   2. répondre à l'API REST GET /api/projects et GET /api/profile ;
  *   3. donner au chatbot IA les informations qu'il a le droit de citer.
  *
@@ -22,8 +22,12 @@ export type Project = {
   /** Les points clés (ce que j'ai fait). */
   highlights: string[];
   stack: string[];
-  /** Lien public (site, page Steam...). Absent si le projet n'est pas en ligne. */
+  /** Lien public (site, page Steam, Play Store...). Absent si le projet n'est pas encore en ligne. */
   url?: string;
+  /** Texte du lien (défaut : « Voir le projet »). Sans url, ce texte s'affiche seul (ex. « Bientôt sur le Play Store »). */
+  linkLabel?: string;
+  /** true = affiché sur la page d'accueil (6 maximum). Tous les projets sont sur la page /realisations. */
+  featured?: boolean;
   /** Capture d'écran (dans public/images/projects/), 800 × 450. Sans image : bandeau coloré seul. */
   image?: string;
   status: "en ligne" | "en cours" | "démo";
@@ -34,12 +38,15 @@ export const profile = {
   name: "Guillaume Mendez",
   company: "Co-Lore Studio",
   title: "Développeur full-stack freelance",
+  /** Autres façons d'écrire le nom de l'entreprise (aide Google à faire le lien). */
+  companyAliases: ["Colore Studio", "Co-Lore", "CO-LORE"],
   location: "Montpellier – sur site jusqu'à 50 km ou télétravail",
   since: 2019,
   intro:
     "Je crée des sites et des applications web et mobiles, de l'idée à la mise en ligne. " +
     "Depuis 2019, j'accompagne des entreprises et des porteurs de projet en freelance : " +
-    "API REST, intégrations, applications Flutter, sites rapides et bien référencés, mise en production et maintenance.",
+    "back-ends et API REST en Python (Django) ou Node.js, sites Next.js et React, applications mobiles Flutter, " +
+    "intégrations IA, mise en production et maintenance.",
   workStyle:
     "Un interlocuteur unique, des points réguliers, des versions testables tout au long du projet " +
     "et un code propre, versionné, testé et documenté.",
@@ -69,13 +76,13 @@ export const legal = {
 } as const;
 
 /** Compétences, regroupées par domaine. `icon` : nom d'une icône de src/views/icons.ts. */
-export const skills: { domain: string; icon: IconName; items: string[] }[] = [
-  { domain: "Back-end & API", icon: "server", items: ["Node.js", "TypeScript", "Fastify", "Python", "Django", "Django REST Framework", "Flask", "API REST"] },
-  { domain: "Front-end", icon: "monitor", items: ["Next.js", "React", "Angular", "HTML / CSS", "JavaScript"] },
-  { domain: "Mobile", icon: "phone", items: ["Flutter", "Dart", "iOS", "Android"] },
-  { domain: "IA & intégrations", icon: "bot", items: ["API OpenAI", "API Claude (Anthropic)", "Chatbots", "Webhooks", "SMTP / emails", "Services tiers"] },
-  { domain: "Qualité & DevOps", icon: "shield", items: ["Tests automatisés (Vitest, Pytest)", "ESLint", "Git / GitHub", "GitHub Actions", "Docker", "Nginx", "Linux (VPS)"] },
-  { domain: "Jeu vidéo", icon: "gamepad", items: ["Godot", "GDScript", "Steamworks"] },
+export const skills: { domain: string; icon: IconName; text: string; items: string[] }[] = [
+  { domain: "Back-end & API", icon: "server", text: "Back-ends et API REST en Python (Django, Flask) ou Node.js (TypeScript), documentés et testés.", items: ["Node.js", "TypeScript", "Fastify", "Python", "Django", "Django REST Framework", "Flask", "API REST"] },
+  { domain: "Front-end", icon: "monitor", text: "Sites et applications web rapides, responsives et bien référencés, en Next.js, React ou Angular.", items: ["Next.js", "React", "Angular", "HTML / CSS", "JavaScript"] },
+  { domain: "Mobile", icon: "phone", text: "Applications mobiles Flutter pour iOS et Android, du prototype à la publication sur les stores.", items: ["Flutter", "Dart", "iOS", "Android"] },
+  { domain: "IA & intégrations", icon: "bot", text: "Chatbots et fonctions IA (OpenAI, Claude), branchement de services tiers, webhooks et emails.", items: ["API OpenAI", "API Claude (Anthropic)", "Chatbots", "Webhooks", "SMTP / emails", "Services tiers"] },
+  { domain: "Qualité & DevOps", icon: "shield", text: "Tests automatisés, intégration continue, Docker et déploiement sur serveur Linux sécurisé.", items: ["Tests automatisés (Vitest, Pytest)", "ESLint", "Git / GitHub", "GitHub Actions", "Docker", "Nginx", "Linux (VPS)"] },
+  { domain: "Jeu vidéo", icon: "gamepad", text: "Jeux PC sous Godot, publiés sur Steam (succès, démo, traductions).", items: ["Godot", "GDScript", "Steamworks"] },
 ];
 
 /** Les étapes d'un projet avec moi (section « Méthode »). */
@@ -90,15 +97,33 @@ export const projects = [
   {
     slug: "vimaax",
     name: "Vimaax",
-    summary: "Application de coaching sportif avec coach IA, sur iOS, Android et le web.",
+    summary: "Plateforme web de coaching sportif avec coach IA : programmes, suivi et back-office.",
     highlights: [
-      "Application mobile Flutter et back-end Django exposant une API REST documentée.",
-      "Même compte sur le web et le mobile, back-office d'administration.",
+      "Back-end Django exposant une API REST documentée, partagée avec l'application mobile.",
+      "Coach IA branché sur l'API OpenAI, back-office d'administration.",
       "Développement à partir des maquettes Figma d'un designer.",
     ],
-    stack: ["Flutter", "Dart", "Django", "Django REST Framework", "API OpenAI", "Docker"],
+    stack: ["Python", "Django", "Django REST Framework", "API OpenAI", "Docker"],
     url: "https://vimaax.com",
+    linkLabel: "Voir le site",
     image: "/images/projects/vimaax.webp",
+    status: "en ligne",
+    category: "web",
+    featured: true,
+  },
+  {
+    slug: "vimaax-app",
+    name: "Vimaax – application",
+    summary: "L'application mobile de coaching sportif Vimaax, pour iOS et Android.",
+    highlights: [
+      "Application Flutter connectée à l'API REST Django de la plateforme.",
+      "Même compte sur le web et le mobile, coach IA dans l'application.",
+      "Développement à partir des maquettes Figma d'un designer.",
+    ],
+    stack: ["Flutter", "Dart", "API REST", "API OpenAI"],
+    // Quand l'application sera publiée : ajouter url: "https://play.google.com/store/apps/details?id=..."
+    // et remplacer le texte par linkLabel: "Voir sur le Play Store".
+    linkLabel: "Bientôt sur le Play Store",
     status: "en cours",
     category: "mobile",
   },
@@ -113,6 +138,7 @@ export const projects = [
     ],
     stack: ["Godot", "GDScript", "Steamworks"],
     url: "https://store.steampowered.com/app/2386300/Moongrave/",
+    linkLabel: "Voir sur Steam",
     image: "/images/projects/moongrave.webp",
     status: "en ligne",
     category: "jeu vidéo",
@@ -127,6 +153,7 @@ export const projects = [
     image: "/images/projects/yuki-beauty.webp",
     status: "démo",
     category: "web",
+    featured: true,
   },
   {
     slug: "aprcenciel",
@@ -138,6 +165,7 @@ export const projects = [
     image: "/images/projects/aprcenciel.webp",
     status: "en ligne",
     category: "web",
+    featured: true,
   },
   {
     slug: "margot-coesnon",
@@ -152,6 +180,7 @@ export const projects = [
     image: "/images/projects/margot-coesnon.webp",
     status: "en ligne",
     category: "web",
+    featured: true,
   },
   {
     slug: "portfolio",
@@ -163,9 +192,11 @@ export const projects = [
       "Tests Vitest, ESLint, Docker et intégration continue GitHub Actions.",
     ],
     stack: ["Node.js", "TypeScript", "Fastify", "Zod", "Vitest", "Docker", "GitHub Actions"],
-    url: "https://github.com/Myrn-lua",
+    url: "https://github.com/Myrn-lua/portfolio",
+    linkLabel: "Voir le code sur GitHub",
     image: "/images/projects/portfolio.webp",
     status: "en ligne",
     category: "web",
+    featured: true,
   },
 ] as const satisfies readonly Project[];

@@ -1,6 +1,6 @@
 # Portfolio – Guillaume Mendez (Co-Lore Studio)
 
-Mon site personnel de développeur freelance. Back-end **Node.js / TypeScript** avec **Fastify** :
+Mon site de développeur freelance, en ligne sur **https://colore-studio.fr**. Back-end **Node.js / TypeScript** avec **Fastify** :
 pages générées côté serveur, API REST validée, formulaire de contact (SMTP) et assistant IA (API Claude).
 
 ![CI](https://github.com/Myrn-lua/portfolio/actions/workflows/ci.yml/badge.svg)
@@ -9,7 +9,9 @@ pages générées côté serveur, API REST validée, formulaire de contact (SMTP
 
 ## Fonctionnalités
 
-- **Page d'accueil** rendue côté serveur : présentation, compétences, réalisations, contact.
+- **Pages** rendues côté serveur : accueil (présentation, compétences, projets phares, méthode, contact),
+  `/realisations` (tous les projets) et `/mentions-legales`.
+- **Référencement** : données structurées schema.org, Open Graph, `sitemap.xml`, `robots.txt`, adresses canoniques.
 - **API REST** :
 
   | Méthode | Route | Rôle | Codes |
@@ -104,6 +106,8 @@ src/
   views/html.ts          mini-moteur de templates avec échappement automatique
   views/layout.ts        parties communes : <head>, en-tête, pied de page, fenêtres
   views/home.ts          la page d'accueil
+  views/realisations.ts  la page « Réalisations » (tous les projets)
+  views/projects.ts      la carte d'un projet (partagée par les deux pages)
   views/legal.ts         la page « Mentions légales »
 public/                  CSS, JavaScript du navigateur, icône
 tests/                   tests Vitest (l'application est testée sans réseau, avec de faux services)

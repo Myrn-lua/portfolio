@@ -4,9 +4,13 @@
  * - renderPage() : le « squelette » HTML (balise <head>, en-tête, pied de page, fenêtres) ;
  * - l'en-tête, le pied de page (avec le SIRET), la fenêtre de contact et le chatbot.
  *
- * Chaque page (home.ts, legal.ts) fournit seulement son contenu principal à renderPage().
+ * Chaque page (home.ts, realisations.ts, legal.ts) fournit seulement son contenu principal à renderPage().
+ *
+ * Référencement (SEO) : chaque page a un titre, une description, une adresse « canonique »,
+ * les balises Open Graph (aperçu quand le lien est partagé sur LinkedIn, WhatsApp...)
+ * et des données structurées schema.org (siteJsonLd) qui disent à Google qui je suis.
  */
-import { legal, profile } from "../content/profile.js";
+import { legal, profile, skills } from "../content/profile.js";
 import { html, SafeHtml } from "./html.js";
 import { icon } from "./icons.js";
 
@@ -27,6 +31,61 @@ export type PageOptions = {
   noindex?: boolean;
 };
 
+/**
+ * Données structurées communes (schema.org, format JSON-LD) : la personne, l'entreprise et le site.
+ * Google s'en sert pour relier « Guillaume Mendez », « Co-Lore Studio » et les compétences au site.
+ * Les « @id » permettent aux autres pages de faire référence à ces mêmes objets.
+ */
+export function siteJsonLd(siteUrl: string): object {
+  const person = `${siteUrl}/#person`;
+  const business = `${siteUrl}/#business`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": person,
+        name: profile.name,
+        givenName: "Guillaume",
+        familyName: "Mendez",
+        jobTitle: profile.title,
+        description: profile.intro,
+        url: `${siteUrl}/`,
+        image: `${siteUrl}/images/og-image.png`,
+        worksFor: { "@id": business },
+        address: { "@type": "PostalAddress", addressLocality: "Montpellier", addressRegion: "Occitanie", addressCountry: "FR" },
+        knowsAbout: skills.flatMap((s) => s.items),
+        sameAs: Object.values(profile.links),
+      },
+      {
+        "@type": "ProfessionalService",
+        "@id": business,
+        name: profile.company,
+        alternateName: profile.companyAliases,
+        description: `${profile.company} : développement de sites web, d'API et d'applications mobiles sur mesure, par ${profile.name}.`,
+        url: `${siteUrl}/`,
+        logo: `${siteUrl}/images/icon-512.png`,
+        image: `${siteUrl}/images/og-image.png`,
+        founder: { "@id": person },
+        identifier: { "@type": "PropertyValue", propertyID: "SIRET", value: legal.siret.replace(/ /g, "") },
+        address: { "@type": "PostalAddress", addressLocality: "Montpellier", addressRegion: "Occitanie", addressCountry: "FR" },
+        areaServed: [{ "@type": "City", name: "Montpellier" }, { "@type": "Country", name: "France" }],
+        knowsAbout: skills.flatMap((s) => s.items),
+        sameAs: [profile.links.malt],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        url: `${siteUrl}/`,
+        name: `${profile.name} – ${profile.company}`,
+        alternateName: [profile.company, ...profile.companyAliases],
+        inLanguage: "fr-FR",
+        publisher: { "@id": person },
+      },
+    ],
+  };
+}
+
 /** Bouton qui ouvre la fenêtre de contact (géré par public/js/main.js grâce à data-open-contact). */
 export function contactButton(label: string, className = "button"): SafeHtml {
   return html`<a class="${className}" href="#contact" data-open-contact aria-haspopup="dialog">${label}</a>`;
@@ -43,7 +102,7 @@ function header(): SafeHtml {
       </a>
       <nav aria-label="Navigation principale">
         <a href="/#competences">Compétences</a>
-        <a href="/#realisations">Réalisations</a>
+        <a href="/realisations">Réalisations</a>
         <a href="/#methode">Méthode</a>
         ${contactButton("Me contacter", "button button-small")}
       </nav>
@@ -151,11 +210,23 @@ export function renderPage(opts: PageOptions): string {
   ${opts.noindex && html`<meta name="robots" content="noindex">`}
   <meta name="theme-color" content="#2f5bd3">
   <link rel="canonical" href="${url}">
+  <meta name="author" content="${profile.name}">
+  <!-- Open Graph : l'aperçu (titre, texte, image) quand le lien est partagé sur LinkedIn, WhatsApp, Slack... -->
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="${profile.name} – ${profile.company}">
   <meta property="og:title" content="${opts.title}">
   <meta property="og:description" content="${opts.description}">
   <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${opts.siteUrl}/images/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${profile.name}, ${profile.title} – ${profile.company}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
   <!-- On précharge la police principale pour éviter un « saut » du texte à l'affichage -->
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">

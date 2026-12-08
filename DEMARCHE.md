@@ -1,16 +1,21 @@
 # Démarche : comment ce site a été construit
 
-Ce document explique, étape par étape, comment le site a été créé et pourquoi chaque choix a été fait.
-Il sert à comprendre le code, à le refaire, et à en parler en entretien.
+Ce document explique, étape par étape, comment le site a été conçu, développé et mis en production,
+et pourquoi chaque choix technique a été fait.
+
+Résultat : **https://colore-studio.fr**, en production sur un VPS, mis à jour automatiquement à chaque
+`git push` validé par la CI.
 
 ---
 
-## 0. Le besoin
+## 0. Les objectifs
 
-- Avoir un **vrai projet Node.js** visible sur GitHub (mes autres projets sont surtout en Python et Flutter).
-- Montrer les compétences d'un poste d'**intégration** : API REST, validation, tests, logs, CI, Docker,
-  et une **intégration IA** (chatbot), en lien avec les offres en IA conversationnelle.
-- Avoir un site personnel propre : présentation, compétences, réalisations, contact.
+- Un site professionnel pour mon activité freelance (Co-Lore Studio) : présentation, compétences,
+  réalisations, contact, bien référencé sur Google.
+- Un back-end **Node.js / TypeScript** construit comme un projet d'entreprise : API REST validée,
+  tests automatisés, logs structurés, intégration continue, Docker.
+- Une **intégration IA** utile : un assistant qui répond aux visiteurs à partir du contenu du site.
+- Une mise en production complète : HTTPS, déploiement continu, secrets hors du code.
 
 ## 1. Les choix techniques
 
@@ -116,6 +121,9 @@ Comme sur Margot Coesnon et ApRCENCIEL, le formulaire s'ouvre dans une fenêtre 
 
 - `src/views/layout.ts` contient ce qui est commun à toutes les pages : `<head>`, en-tête, pied de page,
   fenêtre de contact et chatbot. Chaque page (`home.ts`, `legal.ts`) ne fournit que son contenu.
+- `/realisations` : tous les projets. L'accueil n'en montre que six au maximum (champ `featured` dans
+  `profile.ts`), la dernière case de la grille renvoie vers cette page. La carte d'un projet est écrite une seule fois
+  (`views/projects.ts`) et sert aux deux pages.
 - `/mentions-legales` : page obligatoire pour un site professionnel en France (loi LCEN) : éditeur
   (nom, statut, SIREN/SIRET, adresse), directeur de la publication, hébergeur (Ikoula), données personnelles (RGPD)
   et cookies. Les informations sont dans l'objet `legal` de `src/content/profile.ts` (source : annuaire officiel
@@ -173,9 +181,10 @@ Fastify utilise **Pino**. Chaque requête est tracée avec un identifiant (`reqI
 
 ## 9. Les tests
 
-`npm test` lance 42 tests (dossier `tests/`) :
+`npm test` lance une cinquantaine de tests (dossier `tests/`) :
 - configuration (valeurs par défaut, erreurs) ;
 - pages et API de contenu (200, 400, 404, en-têtes de sécurité) ;
+- référencement (sitemap, robots.txt, données structurées, Open Graph) ;
 - formulaire de contact (succès, champs invalides, robot, panne SMTP, limite de requêtes) ;
 - chatbot (désactivé, réponses, conversations invalides, quota, panne de l'IA) ;
 - échappement HTML.
@@ -212,11 +221,40 @@ Avantage par rapport à un déploiement à chaque push : un commit qui casse les
 Et aucun mot de passe du serveur n'est stocké chez GitHub (c'est le serveur qui va chercher le code).
 Toutes les commandes : [DEPLOY.md](DEPLOY.md).
 
-## 13. Prochaines étapes
+## 13. La mise en production
 
-- [x] Relire et ajuster les textes de `src/content/profile.ts` (et le lien Steam exact de Moongrave).
-- [x] Ajouter une clé `ANTHROPIC_API_KEY` dans `.env` pour essayer le chatbot en local.
-- [ ] Configurer le SMTP (Gmail + mot de passe d'application) et tester un vrai envoi.
-- [ ] Créer le dépôt GitHub et pousser le code : la CI se lancera toute seule.
-- [ ] Mettre en ligne sur le VPS avec le déploiement automatique : voir [DEPLOY.md](DEPLOY.md).
-- [x] Choisir un nom de domaine : **colore-studio.fr** (remplace l'adresse provisoire sslip.io, qui y redirige).
+Ordre suivi, détaillé commande par commande dans [DEPLOY.md](DEPLOY.md) :
+
+1. **Dépôt GitHub** public, premier push : la CI valide le projet sur une machine neuve.
+2. **Serveur** (VPS Linux, Docker) : clone du dépôt, fichier `.env` avec les secrets (lisible uniquement par root),
+   lancement du conteneur et vérification du healthcheck.
+3. **Reverse proxy Nginx** : le serveur héberge plusieurs sites derrière un même Nginx ; le portfolio y est ajouté
+   sur le réseau Docker partagé, sans exposer de port supplémentaire.
+4. **HTTPS** : certificat Let's Encrypt (certbot, renouvellement automatique). Le site a d'abord tourné sur une
+   adresse provisoire, puis sur le domaine **colore-studio.fr** ; `www` et l'ancienne adresse redirigent vers le domaine.
+   La bascule s'est faite sans coupure : le domaine a été ajouté à côté de l'ancienne configuration,
+   le temps d'obtenir son certificat.
+5. **Emails** : SMTP Gmail avec un mot de passe d'application ; le formulaire envoie les messages avec
+   « Répondre à » le visiteur.
+6. **Déploiement continu** : service systemd pour le webhook, secret partagé avec GitHub, puis test de bout en bout
+   (push → CI verte → déploiement automatique → site à jour).
+
+## 14. Le référencement (SEO)
+
+Objectif : être trouvé sur « Guillaume Mendez », « Co-Lore Studio » et sur les métiers (développeur full-stack,
+Python / Django, Node.js, Next.js, Flutter...).
+
+- **Rendu côté serveur** : Google reçoit directement le HTML complet, sans attendre de JavaScript.
+- **Titres et descriptions** propres à chaque page, un seul `h1` par page qui contient le nom et le métier,
+  des titres `h2` / `h3` bien hiérarchisés.
+- **Données structurées schema.org** (`siteJsonLd` dans `views/layout.ts`) : une `Person` (Guillaume Mendez,
+  compétences, liens GitHub et Malt), un `ProfessionalService` (Co-Lore Studio, ses autres orthographes, SIRET,
+  zone d'intervention) et le `WebSite`. La page Réalisations ajoute la liste des projets.
+- **Open Graph** : titre, texte et image (`public/images/og-image.png`, 1200 × 630) quand le lien est partagé
+  sur LinkedIn, WhatsApp ou Slack.
+- **`sitemap.xml`** (pages à indexer, date de mise à jour) et **`robots.txt`** (tout est autorisé sauf l'API JSON).
+  Les mentions légales sont en `noindex` et absentes du sitemap.
+- **Adresse unique** : `www`, `http://` et l'ancienne adresse redirigent (301) vers `https://colore-studio.fr`,
+  et chaque page déclare son adresse « canonique ».
+- **Performance** : polices hébergées sur le site, images WebP en chargement différé, aucun script tiers.
+- **Icônes et manifeste** (`site.webmanifest`) pour l'onglet et l'écran d'accueil des téléphones.

@@ -1,6 +1,8 @@
-# Mise en ligne du portfolio (VPS Ikoula 94.125.162.16)
+# Mise en production du portfolio (VPS Ikoula)
 
-Même modèle que Margot Coesnon, avec une différence : **on ne déploie que si la CI a réussi**.
+La procédure suivie pour mettre le site en ligne, commande par commande.
+Le serveur héberge plusieurs sites Docker derrière un même reverse proxy Nginx.
+Principe du déploiement continu : **on ne déploie que si la CI a réussi**.
 
 ```
 git push (main) ──► GitHub Actions : lint, types, tests, build, image Docker
@@ -21,7 +23,7 @@ git push (main) ──► GitHub Actions : lint, types, tests, build, image Dock
 - Conteneur : `portfolio` (Node.js), sur `shared-network`, aucun port exposé
 - Reverse proxy : `/var/www/reverse-proxy` (Nginx, seul sur 80/443), certbot en webroot
 - Adresse : **https://colore-studio.fr** (www et l'ancienne adresse provisoire sslip.io y redirigent)
-- Webhook : port **9005** (Margot Coesnon utilise déjà le 9004)
+- Webhook : port **9005** (chaque site du serveur a son propre port de webhook)
 
 ---
 
@@ -51,8 +53,8 @@ git clone https://github.com/Myrn-lua/portfolio.git portfolio
 cd portfolio
 ```
 
-> Si un jour le dépôt devient privé : créer une « deploy key » en lecture seule comme pour Margot Coesnon
-> (section 1 de son DEPLOY.md), puis `git remote set-url origin github-portfolio:Myrn-lua/portfolio.git`.
+> Si un jour le dépôt devient privé : créer une « deploy key » GitHub en lecture seule sur le serveur
+> (`ssh-keygen`, alias `github-portfolio` dans `~/.ssh/config`), puis `git remote set-url origin github-portfolio:Myrn-lua/portfolio.git`.
 
 ## 2. Le fichier .env (secrets)
 
@@ -81,7 +83,7 @@ CHAT_DAILY_LIMIT=200
 ```
 
 Gmail : un **mot de passe d'application** (Compte Google → Sécurité → Validation en deux étapes →
-Mots de passe des applications), comme pour Margot Coesnon.
+Mots de passe des applications), jamais le mot de passe du compte.
 
 ## 3. Lancer le site
 
@@ -196,30 +198,22 @@ reste sur la version précédente.
 - Revenir à une version précédente : `bash /var/www/portfolio/deploy/deploy.sh <commit>`
   (le commit se trouve avec `git log --oneline`)
 
-## Passage de sslip.io à colore-studio.fr (site déjà en ligne)
+## Changement de nom de domaine (sans coupure)
 
-À faire une seule fois, si le site tourne encore sur l'adresse provisoire.
+Le site a d'abord tourné sur une adresse provisoire (`portfolio.94-125-162-16.sslip.io`), puis est passé sur
+**colore-studio.fr**. Méthode utilisée, sans interruption du site :
 
-1. Chez le registrar : enregistrements **A** `@` et `www` → `94.125.162.16` (supprimer les éventuels
-   enregistrements A/AAAA « parking » du registrar). Vérifier depuis le PC, au bout de quelques minutes :
+1. Chez le registrar : enregistrements **A** `@` et `www` → IP du serveur (en supprimant les enregistrements
+   « parking » du registrar). Vérifier depuis le PC :
 
    ```powershell
    Resolve-DnsName colore-studio.fr
    Resolve-DnsName www.colore-studio.fr
    ```
 
-   Les deux doivent répondre `94.125.162.16`.
-
-2. Sur le serveur, récupérer les nouvelles configs (le déploiement automatique a déjà mis le dépôt à jour) :
-
-   ```bash
-   cp /var/www/portfolio/nginx/portfolio-*.conf /var/www/reverse-proxy/nginx/
-   cd /var/www/reverse-proxy
-   cat nginx/portfolio-http.conf > nginx/portfolio.conf
-   docker exec reverse-proxy nginx -t && docker exec reverse-proxy nginx -s reload
-   ```
-
-   (Le site est indisponible en HTTPS pendant ces quelques minutes, jusqu'à l'étape 4.)
+2. Sur le serveur, **ajouter** le nouveau domaine en HTTP à côté de la configuration HTTPS existante
+   (bloc `listen 80` qui sert seulement `/.well-known/acme-challenge/`), puis `nginx -t` et `nginx -s reload`.
+   L'ancienne adresse continue de fonctionner pendant ce temps.
 
 3. Certificat pour le domaine :
 
@@ -227,20 +221,20 @@ reste sur la version précédente.
    certbot certonly --webroot -w /var/www/certbot -d colore-studio.fr -d www.colore-studio.fr
    ```
 
-4. HTTPS définitif :
+4. Configuration HTTPS définitive (le domaine sert le site, `www` et l'ancienne adresse redirigent en 301) :
 
    ```bash
+   cp /var/www/portfolio/nginx/portfolio-https.conf /var/www/reverse-proxy/nginx/
+   cd /var/www/reverse-proxy
    cat nginx/portfolio-https.conf > nginx/portfolio.conf
    docker exec reverse-proxy nginx -t && docker exec reverse-proxy nginx -s reload
    ```
 
-5. `/var/www/portfolio/.env` : `SITE_URL=https://colore-studio.fr`, puis
-   `cd /var/www/portfolio && docker compose up -d`.
+5. `/var/www/portfolio/.env` : `SITE_URL=https://colore-studio.fr` (adresses canoniques, sitemap, données
+   structurées), puis `cd /var/www/portfolio && docker compose up -d`.
 
-6. Tester : https://colore-studio.fr s'affiche ; https://www.colore-studio.fr et
-   https://portfolio.94-125-162-16.sslip.io redirigent vers https://colore-studio.fr.
-
-Pensez aussi à mettre la nouvelle adresse sur Malt, GitHub et Google Search Console.
+6. Vérifier : https://colore-studio.fr s'affiche ; `www`, `http://` et l'ancienne adresse redirigent vers
+   https://colore-studio.fr.
 
 ## Renouvellement du certificat
 

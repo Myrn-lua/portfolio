@@ -15,12 +15,17 @@ afterAll(async () => {
 });
 
 describe("pages", () => {
-  it("GET / renvoie la page d'accueil avec les projets", async () => {
+  it("GET / renvoie la page d'accueil avec les projets mis en avant", async () => {
     const res = await app.inject({ method: "GET", url: "/" });
     expect(res.statusCode).toBe(200);
     expect(res.headers["content-type"]).toContain("text/html");
     expect(res.body).toContain("Guillaume Mendez");
-    for (const project of projects) expect(res.body).toContain(project.name);
+    const featured = projects.filter((p) => "featured" in p && p.featured);
+    expect(featured.length).toBeLessThanOrEqual(6);
+    for (const project of featured) expect(res.body).toContain(`id="projet-${project.slug}"`);
+    // Les autres projets ne sont que sur /realisations, et l'accueil y renvoie.
+    expect(res.body).not.toContain('id="projet-moongrave"');
+    expect(res.body).toContain('href="/realisations"');
     // En-têtes de sécurité ajoutés par helmet.
     expect(res.headers["content-security-policy"]).toContain("default-src 'self'");
   });
@@ -50,6 +55,27 @@ describe("pages", () => {
     expect(res.body).toContain('id="contact-dialog"');
   });
 
+  it("GET /realisations affiche tous les projets", async () => {
+    const res = await app.inject({ method: "GET", url: "/realisations" });
+    expect(res.statusCode).toBe(200);
+    for (const project of projects) expect(res.body).toContain(`id="projet-${project.slug}"`);
+    expect(res.body).toContain('<link rel="canonical" href="https://exemple.test/realisations">');
+    // Le lien « Ce site » pointe vers le dépôt GitHub du site.
+    expect(res.body).toContain('href="https://github.com/Myrn-lua/portfolio"');
+  });
+
+  it("donne à Google les informations de référencement (JSON-LD, Open Graph)", async () => {
+    const res = await app.inject({ method: "GET", url: "/" });
+    expect(res.body).toContain('<meta property="og:image" content="https://exemple.test/images/og-image.png">');
+    const json = res.body.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1];
+    const data = JSON.parse(json ?? "{}") as { "@graph": { "@type": string; name: string; alternateName?: string[] }[] };
+    const types = data["@graph"].map((item) => item["@type"]);
+    expect(types).toEqual(expect.arrayContaining(["Person", "ProfessionalService", "WebSite"]));
+    const business = data["@graph"].find((item) => item["@type"] === "ProfessionalService");
+    expect(business?.name).toBe("Co-Lore Studio");
+    expect(business?.alternateName).toContain("Colore Studio");
+  });
+
   it("n'affiche pas le chatbot quand il n'est pas configuré", async () => {
     const res = await app.inject({ method: "GET", url: "/" });
     expect(res.body).not.toContain("chat-panel");
@@ -64,8 +90,14 @@ describe("pages", () => {
   it("génère robots.txt et sitemap.xml avec l'adresse du site", async () => {
     const robots = await app.inject({ method: "GET", url: "/robots.txt" });
     expect(robots.body).toContain("Sitemap: https://exemple.test/sitemap.xml");
+    expect(robots.body).toContain("Disallow: /api/");
     const sitemap = await app.inject({ method: "GET", url: "/sitemap.xml" });
     expect(sitemap.body).toContain("<loc>https://exemple.test/</loc>");
+    expect(sitemap.body).toContain("<loc>https://exemple.test/realisations</loc>");
+    // Les mentions légales sont « noindex » : elles ne doivent pas être dans le sitemap.
+    expect(sitemap.body).not.toContain("mentions-legales");
+    const manifest = await app.inject({ method: "GET", url: "/site.webmanifest" });
+    expect(manifest.json().icons).toHaveLength(2);
   });
 
   it("renvoie une page 404 HTML, ou du JSON pour l'API", async () => {

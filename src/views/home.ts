@@ -9,22 +9,20 @@
  * La page est découpée en petites fonctions, une par section : plus facile à lire et à modifier.
  * Les parties communes à toutes les pages (en-tête, pied de page, fenêtres) sont dans layout.ts.
  */
-import { processSteps, profile, projects, skills, type Project } from "../content/profile.js";
+import { processSteps, profile, projects, skills } from "../content/profile.js";
 import { html, type SafeHtml } from "./html.js";
-import { icon, type IconName } from "./icons.js";
-import { contactButton, renderPage } from "./layout.js";
+import { icon } from "./icons.js";
+import { contactButton, renderPage, siteJsonLd } from "./layout.js";
+import { projectCard } from "./projects.js";
+
+/** Nombre maximum de projets sur l'accueil ; les autres sont sur la page /realisations. */
+const HOME_PROJECTS = 6;
 
 export type HomeOptions = {
   siteUrl: string;
   /** Affiche ou non le bouton du chatbot (dépend de la présence d'une clé API). */
   chatEnabled: boolean;
 };
-
-/** Classe CSS de chaque statut (pas d'accent ni d'espace dans un nom de classe). */
-const STATUS_CLASS: Record<Project["status"], string> = { "en ligne": "online", "en cours": "wip", "démo": "demo" };
-
-/** Icône de chaque catégorie de projet. */
-const CATEGORY_ICON: Record<Project["category"], IconName> = { web: "globe", mobile: "phone", "jeu vidéo": "gamepad" };
 
 /* ------------------------------------------------------------------ */
 /* Sections                                                            */
@@ -42,7 +40,10 @@ function hero(): SafeHtml {
     <div class="container hero-inner">
       <div class="hero-text">
         <p class="availability"><span class="dot" aria-hidden="true"></span> Disponible pour de nouvelles missions</p>
-        <h1>Développeur <span class="gradient-text">full-stack</span> : API, web et mobile.</h1>
+        <h1>
+          <span class="hero-name">${profile.name} · ${profile.company}</span>
+          Développeur <span class="gradient-text">full-stack</span> : API, web et mobile.
+        </h1>
         <p class="lead">${profile.intro}</p>
         <div class="hero-actions">
           ${contactButton("Parlons de votre projet")}
@@ -89,6 +90,7 @@ function skillsSection(): SafeHtml {
           <div class="card skill reveal">
             <div class="skill-icon">${icon(s.icon)}</div>
             <h3>${s.domain}</h3>
+            <p class="skill-text">${s.text}</p>
             <p class="stack">${s.items.map((item) => html`<span class="tag">${item}</span>`)}</p>
           </div>`,
         )}
@@ -97,35 +99,10 @@ function skillsSection(): SafeHtml {
   </section>`;
 }
 
-/**
- * Carte d'un projet : capture d'écran (ou bandeau coloré s'il n'y en a pas) puis le détail.
- * loading="lazy" : le navigateur ne charge l'image que lorsqu'elle approche de l'écran.
- * width/height : réservent la place de l'image, pour que la page ne « saute » pas au chargement.
- */
-function projectCard(p: Project): SafeHtml {
-  return html`
-    <article class="card project reveal" id="projet-${p.slug}">
-      <div class="project-cover cover-${p.slug}${p.image ? " has-image" : ""}" aria-hidden="true">
-        ${p.image && html`<img src="${p.image}" alt="" width="800" height="450" loading="lazy" decoding="async">`}
-        <span class="cover-icon">${icon(CATEGORY_ICON[p.category], 28)}</span>
-        <span class="cover-name">${p.name}</span>
-      </div>
-      <div class="project-body">
-        <div class="project-head">
-          <p class="project-category">${p.category}</p>
-          <span class="badge badge-${STATUS_CLASS[p.status]}">${p.status}</span>
-        </div>
-        <!-- Le nom est déjà affiché dans le bandeau : ce titre sert aux lecteurs d'écran et à Google -->
-        <h3 class="visually-hidden">${p.name}</h3>
-        <p>${p.summary}</p>
-        <ul class="checks">${p.highlights.map((h) => html`<li>${icon("check", 16)}<span>${h}</span></li>`)}</ul>
-        <p class="stack">${p.stack.map((s) => html`<span class="tag tag-small">${s}</span>`)}</p>
-        ${p.url && html`<a class="project-link" href="${p.url}" target="_blank" rel="noopener">Voir le projet ${icon("arrow", 16)}</a>`}
-      </div>
-    </article>`;
-}
-
 function projectsSection(): SafeHtml {
+  // Sur l'accueil : seulement les projets marqués « featured » (6 au maximum).
+  const featured = projects.filter((p) => "featured" in p && p.featured).slice(0, HOME_PROJECTS);
+  const hidden = projects.length - featured.length;
   return html`
   <section id="realisations" class="section section-alt">
     <div class="container">
@@ -133,7 +110,15 @@ function projectsSection(): SafeHtml {
         <p class="kicker">Réalisations</p>
         <h2>Quelques projets livrés ou en cours</h2>
       </div>
-      <div class="grid projects">${projects.map(projectCard)}</div>
+      <div class="grid projects">
+        ${featured.map((p) => projectCard(p))}
+        ${hidden > 0 && html`
+        <a class="card project-more reveal" href="/realisations">
+          <span class="project-more-count">+${hidden}</span>
+          <strong>Voir toutes les réalisations</strong>
+          <span>Applications mobiles, jeu vidéo et autres projets ${icon("arrow", 16)}</span>
+        </a>`}
+      </div>
     </div>
   </section>`;
 }
@@ -182,25 +167,15 @@ function contactSection(): SafeHtml {
 /* ------------------------------------------------------------------ */
 
 export function renderHome({ siteUrl, chatEnabled }: HomeOptions): string {
-  // Données structurées pour Google (schema.org) : nom, métier, liens.
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: profile.name,
-    jobTitle: profile.title,
-    worksFor: { "@type": "Organization", name: profile.company },
-    address: { "@type": "PostalAddress", addressLocality: "Montpellier", addressCountry: "FR" },
-    url: siteUrl,
-    sameAs: Object.values(profile.links),
-  };
-
   return renderPage({
     title: `${profile.name} – ${profile.title} | ${profile.company}`,
-    description: `${profile.name}, ${profile.title} à Montpellier : API REST Node.js et Python, applications web et mobiles, intégrations et IA.`,
+    description:
+      `${profile.name} (${profile.company}), développeur full-stack freelance à Montpellier : ` +
+      "sites et API en Python / Django, Node.js et Next.js, applications mobiles Flutter, intégrations IA.",
     siteUrl,
     path: "/",
     chatEnabled,
-    jsonLd,
+    jsonLd: siteJsonLd(siteUrl),
     content: html`
     ${hero()}
     ${skillsSection()}
