@@ -10,6 +10,8 @@
  * les balises Open Graph (aperçu quand le lien est partagé sur LinkedIn, WhatsApp...)
  * et des données structurées schema.org (siteJsonLd) qui disent à Google qui je suis.
  */
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { legal, profile, skills } from "../content/profile.js";
 import { html, SafeHtml } from "./html.js";
 import { icon } from "./icons.js";
@@ -30,6 +32,23 @@ export type PageOptions = {
   /** true = demande à Google de ne pas indexer la page (ex. mentions légales). */
   noindex?: boolean;
 };
+
+/**
+ * Empreinte d'un fichier de public/ (8 caractères), ajoutée à son adresse : /css/style.css?v=3f2a91c0.
+ * Quand le fichier change, l'adresse change : le navigateur télécharge la nouvelle version au lieu
+ * de garder l'ancienne en cache. Calculée une seule fois, au démarrage du serveur.
+ * (Ce fichier est dans src/views/ ou dist/views/ : public/ est deux dossiers plus haut.)
+ */
+function assetVersion(file: string): string {
+  try {
+    const content = readFileSync(new URL(`../../public/${file}`, import.meta.url));
+    return createHash("sha256").update(content).digest("hex").slice(0, 8);
+  } catch {
+    return "dev"; // fichier introuvable : on garde une adresse valide
+  }
+}
+const CSS_URL = `/css/style.css?v=${assetVersion("css/style.css")}`;
+const JS_URL = `/js/main.js?v=${assetVersion("js/main.js")}`;
 
 /**
  * Données structurées communes (schema.org, format JSON-LD) : la personne, l'entreprise et le site.
@@ -229,9 +248,9 @@ export function renderPage(opts: PageOptions): string {
   <link rel="manifest" href="/site.webmanifest">
   <!-- On précharge la police principale pour éviter un « saut » du texte à l'affichage -->
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="${CSS_URL}">
   ${jsonLd && html`<script type="application/ld+json">${new SafeHtml(jsonLd)}</script>`}
-  <script src="/js/main.js" defer></script>
+  <script src="${JS_URL}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>

@@ -110,15 +110,11 @@ function projectsSection(): SafeHtml {
         <p class="kicker">Réalisations</p>
         <h2>Quelques projets livrés ou en cours</h2>
       </div>
-      <div class="grid projects">
-        ${featured.map((p) => projectCard(p))}
-        ${hidden > 0 && html`
-        <a class="card project-more reveal" href="/realisations">
-          <span class="project-more-count">+${hidden}</span>
-          <strong>Voir toutes les réalisations</strong>
-          <span>Applications mobiles, jeu vidéo et autres projets ${icon("arrow", 16)}</span>
-        </a>`}
-      </div>
+      <div class="grid projects">${featured.map((p) => projectCard(p))}</div>
+      ${hidden > 0 && html`
+      <p class="projects-more reveal">
+        <a class="button button-ghost" href="/realisations">Voir plus de réalisations ${icon("arrow", 16)}</a>
+      </p>`}
     </div>
   </section>`;
 }

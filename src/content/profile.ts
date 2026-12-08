@@ -126,6 +126,7 @@ export const projects = [
     linkLabel: "Bientôt sur le Play Store",
     status: "en cours",
     category: "mobile",
+    featured: true,
   },
   {
     slug: "moongrave",
