@@ -1,0 +1,169 @@
+# Démarche : comment ce site a été construit
+
+Ce document explique, étape par étape, comment le site a été créé et pourquoi chaque choix a été fait.
+Il sert à comprendre le code, à le refaire, et à en parler en entretien.
+
+---
+
+## 0. Le besoin
+
+- Avoir un **vrai projet Node.js** visible sur GitHub (mes autres projets sont surtout en Python et Flutter).
+- Montrer les compétences d'un poste d'**intégration** : API REST, validation, tests, logs, CI, Docker,
+  et une **intégration IA** (chatbot), en lien avec les offres en IA conversationnelle.
+- Avoir un site personnel propre : présentation, compétences, réalisations, contact.
+
+## 1. Les choix techniques
+
+| Besoin | Choix | Pourquoi |
+|---|---|---|
+| Serveur web | **Fastify** | Moderne, rapide, très bien typé en TypeScript. Le code Node reste bien visible (contrairement à Next.js qui cache le serveur). |
+| Langage | **TypeScript** | Le typage évite beaucoup d'erreurs et c'est le standard en entreprise. |
+| Validation | **Zod** | On décrit la forme attendue des données ; Zod vérifie et donne des messages d'erreur clairs. |
+| Emails | **Nodemailer** | La bibliothèque de référence pour le SMTP en Node. |
+| IA | **SDK Anthropic** (API Claude) | SDK officiel ; la clé reste côté serveur. |
+| Tests | **Vitest** | Rapide, compatible TypeScript sans configuration. |
+| Qualité | **ESLint** + `tsc` | Style du code et types vérifiés automatiquement. |
+| Front | HTML généré par le serveur + CSS + JS natif | Pas besoin d'un framework pour une page ; meilleur pour le référencement. |
+
+## 2. Création du projet
+
+```powershell
+winget install OpenJS.NodeJS.LTS     # installe Node.js et npm
+mkdir portfolio; cd portfolio
+git init -b main
+npm init -y                          # crée package.json
+npm install fastify @fastify/static @fastify/helmet @fastify/rate-limit zod nodemailer @anthropic-ai/sdk
+npm install -D typescript tsx vitest @vitest/coverage-v8 @types/node @types/nodemailer eslint @eslint/js typescript-eslint globals pino-pretty
+```
+
+- `dependencies` : ce dont le site a besoin pour tourner.
+- `devDependencies` (`-D`) : les outils de développement (compilateur, tests, lint). Ils ne vont pas en production.
+- `tsx` lance directement les fichiers `.ts` en développement, sans compiler à la main.
+
+Fichiers de configuration créés ensuite :
+
+- `package.json` : `"type": "module"` (syntaxe `import`/`export` moderne) et les scripts `npm run ...`.
+- `tsconfig.json` : règles de TypeScript, en mode `strict` (le plus exigeant).
+- `tsconfig.build.json` : compile seulement `src/` vers `dist/` pour la production.
+- `eslint.config.js`, `vitest.config.ts`, `.gitignore`, `.editorconfig`.
+- `.env.example` : la liste des variables à remplir (le vrai `.env` contient des secrets et n'est **jamais** commité).
+
+## 3. L'architecture du serveur
+
+Le principe : **chaque fichier a un seul rôle**.
+
+```
+Requête du navigateur
+      │
+      ▼
+server.ts ── démarre ──► app.ts (assemble tout)
+                           ├── helmet       : en-têtes de sécurité
+                           ├── rate-limit   : limite de requêtes
+                           ├── static       : fichiers de public/
+                           ├── routes/      : l'API REST
+                           │     └── utilisent services/ (email, IA)
+                           └── views/       : la page HTML
+```
+
+Trois idées importantes :
+
+1. **La configuration est lue à un seul endroit** (`config.ts`) et validée au démarrage.
+   Si une variable est fausse, le serveur refuse de démarrer avec un message clair.
+2. **`app.ts` construit l'application sans la démarrer.** Les tests peuvent ainsi l'utiliser
+   et simuler des requêtes (`app.inject`) sans ouvrir de port.
+3. **Injection de dépendances** : les routes reçoivent un `Mailer` et un `Assistant` (des interfaces).
+   En production ce sont les vrais (SMTP, API Claude) ; dans les tests, des faux qui n'envoient rien.
+   C'est ce qui rend le code testable.
+
+## 4. Le contenu et la page
+
+- Tous les textes sont dans `src/content/profile.ts`. Ils servent à la page, à l'API (`/api/projects`)
+  et au chatbot. Un seul endroit à modifier.
+- La page est générée par le serveur (`views/home.ts`) avec une petite fonction `html` (`views/html.ts`).
+  Elle **échappe** automatiquement chaque valeur (`<` devient `&lt;`) pour éviter les failles XSS
+  (injection de code dans la page).
+- `public/css/style.css` : style sobre, accent bleu du CV, variables CSS en haut du fichier.
+- `public/js/main.js` : seulement l'interactif (envoi du formulaire et chatbot avec `fetch`).
+
+## 5. L'API REST
+
+Une API REST expose des **ressources** (profil, projets) via des URL, avec des **méthodes HTTP**
+(`GET` pour lire, `POST` pour envoyer) et des **codes de réponse** :
+
+| Code | Sens |
+|---|---|
+| 200 / 201 | OK / créé (message envoyé) |
+| 400 | données invalides (le client s'est trompé) |
+| 404 | ressource introuvable |
+| 429 | trop de requêtes |
+| 502 | un service extérieur (SMTP, IA) a échoué |
+| 503 | service non disponible (chatbot non configuré) |
+
+Tester l'API à la main (PowerShell, serveur lancé) :
+
+```powershell
+Invoke-RestMethod http://localhost:3000/api/projects
+Invoke-RestMethod http://localhost:3000/api/projects/moongrave
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/contact -ContentType "application/json" -Body '{"name":"Test","email":"test@exemple.fr","message":"Bonjour, ceci est un test."}'
+```
+
+## 6. Le formulaire de contact
+
+Chemin d'un message : navigateur → `POST /api/contact` → validation Zod → anti-spam → `Mailer` → email.
+
+- **Validation** : nom (2 à 100 caractères), email valide, message (10 à 5000). En cas d'erreur, l'API renvoie
+  la liste des champs fautifs et le JavaScript affiche le message sous chaque champ.
+- **Anti-spam** : 5 messages maximum par quart d'heure et par IP, et un champ invisible « piège à robots »
+  (honeypot) : un humain le laisse vide, un robot le remplit.
+- **Envoi** : `SmtpMailer` (Nodemailer). L'expéditeur est notre adresse, et « Répondre » répond au visiteur
+  (`replyTo`). Sans SMTP configuré, `LogMailer` écrit le message dans le terminal.
+
+## 7. L'assistant IA
+
+- Le navigateur envoie la conversation à `POST /api/chat`. Le serveur ajoute des **instructions système**
+  (construites à partir de `profile.ts`) puis appelle l'API Claude avec le SDK officiel.
+- La **clé API n'est jamais envoyée au navigateur**.
+- Coût maîtrisé : réponses courtes, effort « low », 10 questions par minute et par IP,
+  et un quota global par jour (`CHAT_DAILY_LIMIT`).
+- Le bot ne doit répondre qu'à partir des informations du site, et renvoie vers le formulaire pour les devis.
+
+## 8. Les logs
+
+Fastify utilise **Pino**. Chaque requête est tracée avec un identifiant (`reqId`), son code et sa durée.
+- En local : logs colorés et lisibles (`pino-pretty`).
+- En production : une ligne JSON par événement, facile à filtrer.
+- On ne log **jamais** de secrets ni le contenu des messages (données personnelles).
+
+## 9. Les tests
+
+`npm test` lance 42 tests (dossier `tests/`) :
+- configuration (valeurs par défaut, erreurs) ;
+- pages et API de contenu (200, 400, 404, en-têtes de sécurité) ;
+- formulaire de contact (succès, champs invalides, robot, panne SMTP, limite de requêtes) ;
+- chatbot (désactivé, réponses, conversations invalides, quota, panne de l'IA) ;
+- échappement HTML.
+
+Les tests ont d'ailleurs trouvé un vrai bug : une conversation vide faisait planter le serveur (erreur 500)
+au lieu de renvoyer une erreur 400. Il a été corrigé dans `routes/chat.ts`.
+
+## 10. Qualité et intégration continue
+
+- `npm run lint` (ESLint) : style et erreurs courantes.
+- `npm run typecheck` (TypeScript) : cohérence des types.
+- `.github/workflows/ci.yml` : à chaque `git push`, GitHub relance automatiquement lint, types, tests,
+  compilation et construction de l'image Docker. Un commit cassé est signalé tout de suite.
+
+## 11. Docker
+
+- `Dockerfile` en deux étapes : on compile le TypeScript, puis on garde seulement le JavaScript et les
+  dépendances de production dans une image légère, lancée avec un utilisateur non-root.
+- `HEALTHCHECK` : Docker appelle `/api/health` pour savoir si le site va bien.
+- `docker-compose.yml` : lance le conteneur avec le `.env`.
+
+## 12. Prochaines étapes
+
+- [ ] Relire et ajuster les textes de `src/content/profile.ts` (et le lien Steam exact de Moongrave).
+- [ ] Ajouter une clé `ANTHROPIC_API_KEY` dans `.env` pour essayer le chatbot en local.
+- [ ] Configurer le SMTP (Gmail + mot de passe d'application) et tester un vrai envoi.
+- [ ] Créer le dépôt GitHub et pousser le code : la CI se lancera toute seule.
+- [ ] Choisir un nom de domaine, puis mettre en ligne sur le VPS (voir README, section « Mise en ligne »).

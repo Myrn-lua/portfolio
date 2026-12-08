@@ -1,0 +1,40 @@
+# ci.yml — Intégration continue (GitHub Actions).
+#
+# À chaque push ou pull request, GitHub lance une machine Linux qui :
+#   1. installe les dépendances ;
+#   2. vérifie le style du code (ESLint) et les types (TypeScript) ;
+#   3. lance les tests (Vitest) avec la couverture de code ;
+#   4. compile le projet et construit l'image Docker.
+# Si une étape échoue, le commit est marqué d'une croix rouge sur GitHub.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    name: Lint, types et tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm run build
+
+  docker:
+    name: Image Docker
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t portfolio .

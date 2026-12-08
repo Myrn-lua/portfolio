@@ -1,0 +1,17 @@
+# docker-compose.yml — Lance le site dans un conteneur.
+#
+# En local :      docker compose up --build   puis ouvrir http://localhost:3000
+# Les variables (SMTP, clé API...) sont lues dans le fichier .env (voir .env.example).
+services:
+  portfolio:
+    build: .
+    container_name: portfolio
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    ports:
+      # « 127.0.0.1: » : le port n'est ouvert que sur la machine elle-même.
+      # En production, c'est le reverse proxy nginx qui recevra les visiteurs.
+      - "127.0.0.1:3000:3000"
