@@ -112,6 +112,16 @@ Comme sur Margot Coesnon et ApRCENCIEL, le formulaire s'ouvre dans une fenêtre 
 - Un lien direct vers `/#contact` (dans un email ou le CV) ouvre la fenêtre automatiquement.
 - Après l'envoi, la fenêtre se ferme et une notification (« toast ») confirme en bas de l'écran.
 
+### Les pages et les mentions légales
+
+- `src/views/layout.ts` contient ce qui est commun à toutes les pages : `<head>`, en-tête, pied de page,
+  fenêtre de contact et chatbot. Chaque page (`home.ts`, `legal.ts`) ne fournit que son contenu.
+- `/mentions-legales` : page obligatoire pour un site professionnel en France (loi LCEN) : éditeur
+  (nom, statut, SIREN/SIRET, adresse), directeur de la publication, hébergeur (Ikoula), données personnelles (RGPD)
+  et cookies. Les informations sont dans l'objet `legal` de `src/content/profile.ts` (source : annuaire officiel
+  des entreprises). La page porte `noindex` : Google ne l'affiche pas dans ses résultats.
+- Le SIRET et le lien vers les mentions légales sont aussi dans le pied de page.
+
 ## 5. L'API REST
 
 Une API REST expose des **ressources** (profil, projets) via des URL, avec des **méthodes HTTP**

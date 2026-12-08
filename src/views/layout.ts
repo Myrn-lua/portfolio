@@ -1,0 +1,177 @@
+/**
+ * layout.ts — Les parties communes à toutes les pages du site.
+ *
+ * - renderPage() : le « squelette » HTML (balise <head>, en-tête, pied de page, fenêtres) ;
+ * - l'en-tête, le pied de page (avec le SIRET), la fenêtre de contact et le chatbot.
+ *
+ * Chaque page (home.ts, legal.ts) fournit seulement son contenu principal à renderPage().
+ */
+import { legal, profile } from "../content/profile.js";
+import { html, SafeHtml } from "./html.js";
+import { icon } from "./icons.js";
+
+export type PageOptions = {
+  /** Titre de l'onglet et de Google. */
+  title: string;
+  /** Résumé affiché par Google sous le titre. */
+  description: string;
+  siteUrl: string;
+  /** Chemin de la page (ex. "/mentions-legales"), pour l'adresse canonique. */
+  path: string;
+  chatEnabled: boolean;
+  /** Le contenu de la balise <main>. */
+  content: SafeHtml;
+  /** Données structurées schema.org (facultatif). */
+  jsonLd?: object;
+  /** true = demande à Google de ne pas indexer la page (ex. mentions légales). */
+  noindex?: boolean;
+};
+
+/** Bouton qui ouvre la fenêtre de contact (géré par public/js/main.js grâce à data-open-contact). */
+export function contactButton(label: string, className = "button"): SafeHtml {
+  return html`<a class="${className}" href="#contact" data-open-contact aria-haspopup="dialog">${label}</a>`;
+}
+
+/** En-tête collant en haut de la page. */
+function header(): SafeHtml {
+  return html`
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="${profile.name}, retour en haut">
+        <span class="logo-mark">GM</span>
+        <span class="logo-text">${profile.name}<small>${profile.company}</small></span>
+      </a>
+      <nav aria-label="Navigation principale">
+        <a href="/#competences">Compétences</a>
+        <a href="/#realisations">Réalisations</a>
+        <a href="/#methode">Méthode</a>
+        ${contactButton("Me contacter", "button button-small")}
+      </nav>
+    </div>
+  </header>`;
+}
+
+function footer(): SafeHtml {
+  return html`
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p>© ${new Date().getFullYear()} ${profile.name} – ${profile.company}. Site développé en Node.js / TypeScript.</p>
+        <p class="legal-line">${legal.status} · SIRET ${legal.siret} · <a href="/mentions-legales">Mentions légales</a></p>
+      </div>
+      <p class="footer-links">
+        <a href="${profile.links.github}" target="_blank" rel="noopener">${icon("github", 18)} GitHub</a>
+        <a href="${profile.links.malt}" target="_blank" rel="noopener">Malt</a>
+      </p>
+    </div>
+  </footer>`;
+}
+
+/**
+ * La fenêtre de contact. On utilise l'élément HTML <dialog> : le navigateur gère lui-même
+ * l'affichage par-dessus la page, la touche Échap et le focus clavier (accessibilité).
+ */
+function contactDialog(): SafeHtml {
+  return html`
+  <dialog class="modal" id="contact-dialog" aria-labelledby="contact-title">
+    <div class="modal-content">
+      <button class="modal-close" type="button" aria-label="Fermer la fenêtre">${icon("close", 20)}</button>
+      <p class="kicker">Contact</p>
+      <h2 id="contact-title">Parlons de votre projet</h2>
+      <p class="modal-intro">Le besoin, le délai, le budget si vous l'avez : quelques lignes suffisent.</p>
+      <form class="contact-form" novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="name">Nom</label>
+            <input id="name" name="name" autocomplete="name" required maxlength="100">
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required maxlength="200">
+          </div>
+        </div>
+        <div class="field">
+          <label for="subject">Sujet <span class="optional">(facultatif)</span></label>
+          <input id="subject" name="subject" maxlength="150">
+        </div>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" required minlength="10" maxlength="5000"></textarea>
+        </div>
+        <!-- Champ « piège à robots » : invisible pour un humain. S'il est rempli, c'est un spam. -->
+        <div class="hp" aria-hidden="true">
+          <label for="website">Ne pas remplir</label>
+          <input id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <button class="button button-full" type="submit">${icon("mail", 18)} Envoyer le message</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </dialog>`;
+}
+
+/** Fenêtre du chatbot (cachée au départ, ouverte par le bouton rond). */
+function chatWidget(): SafeHtml {
+  return html`
+  <button class="chat-toggle" type="button" aria-expanded="false" aria-controls="chat-panel">
+    ${icon("bot", 22)}<span>Une question ? Demandez à mon assistant IA</span>
+  </button>
+  <section class="chat-panel" id="chat-panel" hidden aria-label="Assistant IA">
+    <header class="chat-header">
+      <span class="chat-avatar">${icon("bot", 18)}</span>
+      <div><strong>Assistant IA</strong><small>Répond sur mon parcours et mes projets</small></div>
+      <button class="chat-close" type="button" aria-label="Fermer l'assistant">${icon("close", 18)}</button>
+    </header>
+    <div class="chat-messages" aria-live="polite">
+      <p class="chat-msg bot">Bonjour ! Posez-moi une question sur le parcours, les compétences ou les projets de ${profile.name}.</p>
+    </div>
+    <form class="chat-form">
+      <label class="visually-hidden" for="chat-input">Votre question</label>
+      <input id="chat-input" name="message" maxlength="500" autocomplete="off" required
+             placeholder="Ex. : A-t-il déjà développé des API REST ?">
+      <button type="submit">Envoyer</button>
+    </form>
+    <p class="chat-note">Réponses générées par IA (Claude), à vérifier. Ne partagez pas d'informations personnelles.</p>
+  </section>`;
+}
+
+/** Construit une page HTML complète. */
+export function renderPage(opts: PageOptions): string {
+  const url = `${opts.siteUrl}${opts.path}`;
+  // .replace : empêche de fermer la balise <script> depuis les données.
+  const jsonLd = opts.jsonLd && JSON.stringify(opts.jsonLd).replace(/</g, "\\u003c");
+
+  const page = html`<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${opts.title}</title>
+  <meta name="description" content="${opts.description}">
+  ${opts.noindex && html`<meta name="robots" content="noindex">`}
+  <meta name="theme-color" content="#2f5bd3">
+  <link rel="canonical" href="${url}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${opts.title}">
+  <meta property="og:description" content="${opts.description}">
+  <meta property="og:url" content="${url}">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <!-- On précharge la police principale pour éviter un « saut » du texte à l'affichage -->
+  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  ${jsonLd && html`<script type="application/ld+json">${new SafeHtml(jsonLd)}</script>`}
+  <script src="/js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  ${header()}
+  <main id="contenu">${opts.content}</main>
+  ${footer()}
+  ${contactDialog()}
+  ${opts.chatEnabled && chatWidget()}
+  <div class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>`;
+
+  return page.value;
+}

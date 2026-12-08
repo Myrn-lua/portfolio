@@ -23,6 +23,7 @@ import { contentRoutes } from "./routes/content.js";
 import { contactRoutes } from "./routes/contact.js";
 import { chatRoutes } from "./routes/chat.js";
 import { renderHome } from "./views/home.js";
+import { renderLegal } from "./views/legal.js";
 
 /** Dépendances qu'on peut remplacer (surtout dans les tests). */
 export type AppDeps = {
@@ -111,6 +112,10 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
     return reply.type("text/html; charset=utf-8").send(renderHome({ siteUrl: config.siteUrl, chatEnabled: Boolean(assistant) }));
   });
 
+  app.get("/mentions-legales", async (_request, reply) => {
+    return reply.type("text/html; charset=utf-8").send(renderLegal({ siteUrl: config.siteUrl, chatEnabled: Boolean(assistant) }));
+  });
+
   app.get("/robots.txt", async (_request, reply) => {
     return reply.type("text/plain").send(`User-agent: *\nAllow: /\nSitemap: ${config.siteUrl}/sitemap.xml\n`);
   });
@@ -119,7 +124,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
     return reply
       .type("application/xml")
       .send(
-        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${config.siteUrl}/</loc></url></urlset>\n`,
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${config.siteUrl}/</loc></url><url><loc>${config.siteUrl}/mentions-legales</loc></url></urlset>\n`,
       );
   });
 

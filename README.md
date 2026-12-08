@@ -102,7 +102,9 @@ src/
   services/mailer.ts     envoi des emails (SMTP ou logs)
   services/assistant.ts  assistant IA (API Claude) + quota journalier
   views/html.ts          mini-moteur de templates avec échappement automatique
+  views/layout.ts        parties communes : <head>, en-tête, pied de page, fenêtres
   views/home.ts          la page d'accueil
+  views/legal.ts         la page « Mentions légales »
 public/                  CSS, JavaScript du navigateur, icône
 tests/                   tests Vitest (l'application est testée sans réseau, avec de faux services)
 .github/workflows/ci.yml intégration continue : lint, types, tests, build, image Docker

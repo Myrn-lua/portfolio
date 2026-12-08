@@ -33,6 +33,23 @@ describe("pages", () => {
     expect(res.body).toContain('id="methode"');
   });
 
+  it("affiche le SIRET dans le pied de page", async () => {
+    const res = await app.inject({ method: "GET", url: "/" });
+    expect(res.body).toContain("SIRET 533 282 596 00030");
+    expect(res.body).toContain('href="/mentions-legales"');
+  });
+
+  it("GET /mentions-legales renvoie la page avec l'éditeur et l'hébergeur", async () => {
+    const res = await app.inject({ method: "GET", url: "/mentions-legales" });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain("<h1>Mentions légales</h1>");
+    expect(res.body).toContain("533 282 596 00030");
+    expect(res.body).toContain("IKOULA");
+    expect(res.body).toContain('<meta name="robots" content="noindex">');
+    // La fenêtre de contact est aussi présente sur cette page.
+    expect(res.body).toContain('id="contact-dialog"');
+  });
+
   it("n'affiche pas le chatbot quand il n'est pas configuré", async () => {
     const res = await app.inject({ method: "GET", url: "/" });
     expect(res.body).not.toContain("chat-panel");

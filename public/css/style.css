@@ -215,12 +215,29 @@ nav > a:not(.button):hover { color: var(--ink); }
 .cta-actions { display: flex; gap: .8rem; flex-wrap: wrap; }
 
 /* ---------- Pied de page ---------- */
-.site-footer { border-top: 1px solid var(--line); padding: 1.8rem 0; color: var(--muted); font-size: .9rem; }
+/* Marge du bas plus grande : le bouton du chatbot (fixé en bas à droite) ne cache plus le texte */
+.site-footer { border-top: 1px solid var(--line); padding: 1.8rem 0 6rem; color: var(--muted); font-size: .9rem; }
+.legal-line { margin-top: .3rem !important; font-size: .82rem; }
+.legal-line a { color: var(--muted); }
+.legal-line a:hover { color: var(--ink); }
 .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .footer-inner p { margin: 0; }
 .footer-links { display: flex; gap: 1.2rem; }
 .footer-links a { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); text-decoration: none; font-weight: 500; }
 .footer-links a:hover { color: var(--ink); }
+
+/* ---------- Page « Mentions légales » ---------- */
+.legal-inner { max-width: 760px; }
+.legal h1 { font-size: clamp(2rem, 4vw, 2.6rem); }
+.legal h2 { font-size: 1.25rem; margin-top: 2.2rem; }
+.legal p { color: var(--muted); }
+.legal dl { display: grid; grid-template-columns: 220px 1fr; gap: .55rem 1rem; margin: 0; padding: 1.2rem 1.4rem;
+  background: var(--bg-alt); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.legal dt { font-weight: 600; }
+.legal dd { margin: 0; color: var(--muted); }
+/* Lien qui ressemble à du texte mais ouvre la fenêtre de contact */
+.link-button { color: var(--accent); font-weight: 600; }
+@media (max-width: 680px) { .legal dl { grid-template-columns: 1fr; gap: .1rem; } .legal dd { margin-bottom: .6rem; } }
 
 /* ---------- Fenêtre de contact (<dialog>) ---------- */
 .modal { width: min(620px, 100% - 2rem); max-height: calc(100dvh - 2rem); padding: 0; border: 0; border-radius: 20px;

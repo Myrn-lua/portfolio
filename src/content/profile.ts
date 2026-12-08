@@ -49,6 +49,25 @@ export const profile = {
   },
 } as const;
 
+/**
+ * Informations légales (page « Mentions légales » et pied de page).
+ * Source : annuaire officiel des entreprises (annuaire-entreprises.data.gouv.fr).
+ */
+export const legal = {
+  /** Nom tel qu'il est inscrit au registre. */
+  registeredName: "Guillaume MENDEZ (CO-LORE)",
+  status: "Entrepreneur individuel",
+  siren: "533 282 596",
+  siret: "533 282 596 00030",
+  address: "1 rue Edouard Przybylski, 05200 Embrun",
+  host: {
+    name: "IKOULA NET (SASU)",
+    address: "2 Cité Paradis, 75010 Paris",
+    phone: "+33 1 84 01 02 50",
+    website: "https://www.ikoula.com",
+  },
+} as const;
+
 /** Compétences, regroupées par domaine. `icon` : nom d'une icône de src/views/icons.ts. */
 export const skills: { domain: string; icon: IconName; items: string[] }[] = [
   { domain: "Back-end & API", icon: "server", items: ["Node.js", "TypeScript", "Fastify", "Python", "Django", "Django REST Framework", "Flask", "API REST"] },
