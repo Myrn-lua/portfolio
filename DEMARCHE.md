@@ -219,4 +219,4 @@ Toutes les commandes : [DEPLOY.md](DEPLOY.md).
 - [ ] Configurer le SMTP (Gmail + mot de passe d'application) et tester un vrai envoi.
 - [ ] Créer le dépôt GitHub et pousser le code : la CI se lancera toute seule.
 - [ ] Mettre en ligne sur le VPS avec le déploiement automatique : voir [DEPLOY.md](DEPLOY.md).
-- [ ] Choisir un nom de domaine (le site démarre sur une adresse provisoire en sslip.io).
+- [x] Choisir un nom de domaine : **colore-studio.fr** (remplace l'adresse provisoire sslip.io, qui y redirige).

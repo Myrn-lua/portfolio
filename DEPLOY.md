@@ -20,7 +20,7 @@ git push (main) ──► GitHub Actions : lint, types, tests, build, image Dock
 - Code : `/var/www/portfolio` (clone du dépôt GitHub `Myrn-lua/portfolio`)
 - Conteneur : `portfolio` (Node.js), sur `shared-network`, aucun port exposé
 - Reverse proxy : `/var/www/reverse-proxy` (Nginx, seul sur 80/443), certbot en webroot
-- Adresse provisoire : **https://portfolio.94-125-162-16.sslip.io** (en attendant un nom de domaine)
+- Adresse : **https://colore-studio.fr** (www et l'ancienne adresse provisoire sslip.io y redirigent)
 - Webhook : port **9005** (Margot Coesnon utilise déjà le 9004)
 
 ---
@@ -67,7 +67,7 @@ chmod 600 .env      # lisible uniquement par root
 ```
 NODE_ENV=production
 LOG_LEVEL=info
-SITE_URL=https://portfolio.94-125-162-16.sslip.io
+SITE_URL=https://colore-studio.fr
 TRUST_PROXY=true
 
 SMTP_HOST=smtp.gmail.com
@@ -124,7 +124,7 @@ Retour arrière si besoin : `cp docker-compose.yml.bak docker-compose.yml && rm 
 ## 5. Certificat HTTPS
 
 ```bash
-certbot certonly --webroot -w /var/www/certbot -d portfolio.94-125-162-16.sslip.io
+certbot certonly --webroot -w /var/www/certbot -d colore-studio.fr -d www.colore-studio.fr
 ```
 
 ## 6. Nginx – HTTPS définitif
@@ -135,7 +135,7 @@ cat nginx/portfolio-https.conf > nginx/portfolio.conf    # « cat > » garde le 
 docker exec reverse-proxy nginx -t && docker exec reverse-proxy nginx -s reload
 ```
 
-Tester : ouvrir https://portfolio.94-125-162-16.sslip.io, envoyer un message avec le formulaire
+Tester : ouvrir https://colore-studio.fr, envoyer un message avec le formulaire
 et poser une question au chatbot.
 
 ## 7. Déploiement automatique (webhook, port 9005)
@@ -196,13 +196,51 @@ reste sur la version précédente.
 - Revenir à une version précédente : `bash /var/www/portfolio/deploy/deploy.sh <commit>`
   (le commit se trouve avec `git log --oneline`)
 
-## Plus tard : un vrai nom de domaine
+## Passage de sslip.io à colore-studio.fr (site déjà en ligne)
 
-1. Chez le registrar (IONOS...) : enregistrements A `@` et `www` → `94.125.162.16`.
-2. Dans `nginx/portfolio-https.conf` : remplacer `portfolio.94-125-162-16.sslip.io` par le domaine
-   (et ajouter une redirection www → domaine et sslip.io → domaine, comme pour Margot Coesnon).
-3. `certbot certonly --webroot -w /var/www/certbot -d mondomaine.fr -d www.mondomaine.fr`
-4. `.env` : `SITE_URL=https://mondomaine.fr`, puis `docker compose up -d`.
+À faire une seule fois, si le site tourne encore sur l'adresse provisoire.
+
+1. Chez le registrar : enregistrements **A** `@` et `www` → `94.125.162.16` (supprimer les éventuels
+   enregistrements A/AAAA « parking » du registrar). Vérifier depuis le PC, au bout de quelques minutes :
+
+   ```powershell
+   Resolve-DnsName colore-studio.fr
+   Resolve-DnsName www.colore-studio.fr
+   ```
+
+   Les deux doivent répondre `94.125.162.16`.
+
+2. Sur le serveur, récupérer les nouvelles configs (le déploiement automatique a déjà mis le dépôt à jour) :
+
+   ```bash
+   cp /var/www/portfolio/nginx/portfolio-*.conf /var/www/reverse-proxy/nginx/
+   cd /var/www/reverse-proxy
+   cat nginx/portfolio-http.conf > nginx/portfolio.conf
+   docker exec reverse-proxy nginx -t && docker exec reverse-proxy nginx -s reload
+   ```
+
+   (Le site est indisponible en HTTPS pendant ces quelques minutes, jusqu'à l'étape 4.)
+
+3. Certificat pour le domaine :
+
+   ```bash
+   certbot certonly --webroot -w /var/www/certbot -d colore-studio.fr -d www.colore-studio.fr
+   ```
+
+4. HTTPS définitif :
+
+   ```bash
+   cat nginx/portfolio-https.conf > nginx/portfolio.conf
+   docker exec reverse-proxy nginx -t && docker exec reverse-proxy nginx -s reload
+   ```
+
+5. `/var/www/portfolio/.env` : `SITE_URL=https://colore-studio.fr`, puis
+   `cd /var/www/portfolio && docker compose up -d`.
+
+6. Tester : https://colore-studio.fr s'affiche ; https://www.colore-studio.fr et
+   https://portfolio.94-125-162-16.sslip.io redirigent vers https://colore-studio.fr.
+
+Pensez aussi à mettre la nouvelle adresse sur Malt, GitHub et Google Search Console.
 
 ## Renouvellement du certificat
 
