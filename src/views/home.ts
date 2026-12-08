@@ -171,7 +171,7 @@ export function renderHome({ siteUrl, chatEnabled }: HomeOptions): string {
     title: `${profile.name} – ${profile.title} | ${profile.company}`,
     description:
       `${profile.name} (${profile.company}), développeur full-stack freelance à Montpellier : ` +
-      "sites et API en Python / Django, Node.js et Next.js, applications mobiles Flutter, intégrations IA.",
+      "sites et API en Python / Django et Node.js / TypeScript, applications mobiles Flutter, intégrations IA.",
     siteUrl,
     path: "/",
     chatEnabled,

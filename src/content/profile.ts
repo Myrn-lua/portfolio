@@ -45,7 +45,7 @@ export const profile = {
   intro:
     "Je crée des sites et des applications web et mobiles, de l'idée à la mise en ligne. " +
     "Depuis 2019, j'accompagne des entreprises et des porteurs de projet en freelance : " +
-    "back-ends et API REST en Python (Django) ou Node.js, sites Next.js et React, applications mobiles Flutter, " +
+    "back-ends et API REST en Python (Django) ou Node.js / TypeScript, sites web React ou Angular, applications mobiles Flutter, " +
     "intégrations IA, mise en production et maintenance.",
   workStyle:
     "Un interlocuteur unique, des points réguliers, des versions testables tout au long du projet " +
@@ -78,7 +78,7 @@ export const legal = {
 /** Compétences, regroupées par domaine. `icon` : nom d'une icône de src/views/icons.ts. */
 export const skills: { domain: string; icon: IconName; text: string; items: string[] }[] = [
   { domain: "Back-end & API", icon: "server", text: "Back-ends et API REST en Python (Django, Flask) ou Node.js (TypeScript), documentés et testés.", items: ["Node.js", "TypeScript", "Fastify", "Python", "Django", "Django REST Framework", "Flask", "API REST"] },
-  { domain: "Front-end", icon: "monitor", text: "Sites et applications web rapides, responsives et bien référencés, en Next.js, React ou Angular.", items: ["Next.js", "React", "Angular", "HTML / CSS", "JavaScript"] },
+  { domain: "Front-end", icon: "monitor", text: "Sites et applications web rapides, responsives et bien référencés, en React ou Angular.", items: ["React", "Angular", "HTML / CSS", "JavaScript"] },
   { domain: "Mobile", icon: "phone", text: "Applications mobiles Flutter pour iOS et Android, du prototype à la publication sur les stores.", items: ["Flutter", "Dart", "iOS", "Android"] },
   { domain: "IA & intégrations", icon: "bot", text: "Chatbots et fonctions IA (OpenAI, Claude), branchement de services tiers, webhooks et emails.", items: ["API OpenAI", "API Claude (Anthropic)", "Chatbots", "Webhooks", "SMTP / emails", "Services tiers"] },
   { domain: "Qualité & DevOps", icon: "shield", text: "Tests automatisés, intégration continue, Docker et déploiement sur serveur Linux sécurisé.", items: ["Tests automatisés (Vitest, Pytest)", "ESLint", "Git / GitHub", "GitHub Actions", "Docker", "Nginx", "Linux (VPS)"] },

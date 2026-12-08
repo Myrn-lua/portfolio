@@ -242,7 +242,7 @@ Ordre suivi, détaillé commande par commande dans [DEPLOY.md](DEPLOY.md) :
 ## 14. Le référencement (SEO)
 
 Objectif : être trouvé sur « Guillaume Mendez », « Co-Lore Studio » et sur les métiers (développeur full-stack,
-Python / Django, Node.js, Next.js, Flutter...).
+Python / Django, Node.js / TypeScript, Flutter...).
 
 - **Rendu côté serveur** : Google reçoit directement le HTML complet, sans attendre de JavaScript.
 - **Titres et descriptions** propres à chaque page, un seul `h1` par page qui contient le nom et le métier,
