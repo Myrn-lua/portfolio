@@ -71,6 +71,15 @@ describe("pages", () => {
     expect(footer).toContain('href="https://www.linkedin.com/in/guillaume-mendez-dev/"');
   });
 
+  it("l'en-tête a un bouton menu (téléphone) relié à la liste des pages", async () => {
+    for (const url of ["/", "/realisations", "/mentions-legales"]) {
+      const res = await app.inject({ method: "GET", url });
+      expect(res.body).toContain('<div class="nav-links" id="nav-links">');
+      expect(res.body).toContain('aria-controls="nav-links"');
+      expect(res.body).toContain('aria-expanded="false"');
+    }
+  });
+
   it("donne à Google les informations de référencement (JSON-LD, Open Graph)", async () => {
     const res = await app.inject({ method: "GET", url: "/" });
     expect(res.body).toContain('<meta property="og:image" content="https://exemple.test/images/og-image.png">');

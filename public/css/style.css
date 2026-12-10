@@ -92,8 +92,14 @@ img, svg { display: block; }
 .logo-text { display: flex; flex-direction: column; font-weight: 700; line-height: 1.15; }
 .logo-text small { font-size: .78rem; font-weight: 500; color: var(--muted); }
 nav { display: flex; gap: 1.6rem; align-items: center; }
-nav > a:not(.button) { color: var(--muted); text-decoration: none; font-weight: 500; }
-nav > a:not(.button):hover { color: var(--ink); }
+.nav-links { display: flex; gap: 1.6rem; align-items: center; }
+.nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+.nav-links a:hover { color: var(--ink); }
+/* Bouton menu (burger) : caché sur ordinateur, affiché sur téléphone */
+.menu-toggle { display: none; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--line);
+  border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; }
+.menu-toggle .menu-icon-close, .site-header.menu-open .menu-toggle .menu-icon-open { display: none; }
+.site-header.menu-open .menu-toggle .menu-icon-close { display: inline; }
 
 /* ---------- Haut de page (hero) ---------- */
 .hero { position: relative; overflow: hidden; padding: clamp(3.5rem, 8vw, 6.5rem) 0 clamp(3rem, 7vw, 5.5rem); }
@@ -335,7 +341,14 @@ input:focus, textarea:focus { outline: none; background: #fff; border-color: var
   .steps { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 680px) {
-  nav > a:not(.button) { display: none; }
+  /* Menu : les liens passent dans un panneau qui s'ouvre sous l'en-tête avec le bouton burger */
+  nav { gap: .6rem; }
+  .menu-toggle { display: grid; }
+  .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch;
+    gap: 0; padding: .4rem 1.25rem .8rem; background: #fff; border-bottom: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+  .site-header.menu-open .nav-links { display: flex; }
+  .nav-links a { padding: .9rem 0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 1.05rem; }
+  .nav-links a:last-child { border-bottom: 0; }
   .logo-text small { display: none; }
   .form-row { grid-template-columns: 1fr; }
   .steps { grid-template-columns: 1fr; }

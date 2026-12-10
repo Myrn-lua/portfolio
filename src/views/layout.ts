@@ -120,10 +120,16 @@ function header(): SafeHtml {
         <span class="logo-text">${profile.name}<small>${profile.company}</small></span>
       </a>
       <nav aria-label="Navigation principale">
-        <a href="/#competences">Compétences</a>
-        <a href="/realisations">Réalisations</a>
-        <a href="/#methode">Méthode</a>
+        <div class="nav-links" id="nav-links">
+          <a href="/#competences">Compétences</a>
+          <a href="/realisations">Réalisations</a>
+          <a href="/#methode">Méthode</a>
+        </div>
         ${contactButton("Me contacter", "button button-small")}
+        <!-- Bouton « burger » : visible seulement sur téléphone, il ouvre la liste des pages (main.js) -->
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Ouvrir le menu">
+          <span class="menu-icon-open">${icon("menu", 22)}</span><span class="menu-icon-close">${icon("close", 22)}</span>
+        </button>
       </nav>
     </div>
   </header>`;

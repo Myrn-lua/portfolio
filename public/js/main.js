@@ -38,6 +38,26 @@ function updateHeader() {
 window.addEventListener("scroll", updateHeader, { passive: true });
 updateHeader();
 
+// Menu burger (téléphone) : ouvre ou ferme la liste des pages sous l'en-tête.
+const menuToggle = document.querySelector(".menu-toggle");
+function setMenu(open) {
+  siteHeader.classList.toggle("menu-open", open);
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+}
+menuToggle.addEventListener("click", () => setMenu(!siteHeader.classList.contains("menu-open")));
+// On referme le menu quand on choisit une page, qu'on ouvre le contact, qu'on appuie sur Échap ou qu'on clique ailleurs.
+document.querySelectorAll(".nav-links a, .site-header [data-open-contact]").forEach((link) => link.addEventListener("click", () => setMenu(false)));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && siteHeader.classList.contains("menu-open")) {
+    setMenu(false);
+    menuToggle.focus();
+  }
+});
+document.addEventListener("click", (event) => {
+  if (siteHeader.classList.contains("menu-open") && !siteHeader.contains(event.target)) setMenu(false);
+});
+
 // Apparition en douceur des blocs .reveal quand ils entrent dans l'écran.
 // IntersectionObserver prévient quand un élément devient visible (plus léger qu'écouter le défilement).
 const revealBlocks = document.querySelectorAll(".reveal");
