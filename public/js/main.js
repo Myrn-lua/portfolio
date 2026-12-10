@@ -214,6 +214,112 @@ if (chatToggle && chatPanel) {
     return p;
   }
 
+  /** Bulle « l'assistant écrit » : trois points animés. */
+  function addTypingIndicator() {
+    const bubble = document.createElement("div");
+    bubble.className = "chat-msg bot typing";
+    bubble.setAttribute("aria-label", "L'assistant écrit");
+    bubble.append(...[1, 2, 3].map(() => document.createElement("span")));
+    messagesBox.append(bubble);
+    messagesBox.scrollTop = messagesBox.scrollHeight;
+    return bubble;
+  }
+
+  /**
+   * Transforme la réponse du modèle en éléments HTML : paragraphes, listes à puces et **gras**.
+   * Tout passe par textContent (jamais innerHTML) : un texte malveillant ne peut pas injecter de code.
+   */
+  function formatReply(text) {
+    const fragment = document.createDocumentFragment();
+    const addInline = (parent, line) => {
+      // Les morceaux entre ** ** (positions impaires après découpage) sont mis en gras.
+      line.split("**").forEach((part, i) => {
+        if (!part) return;
+        if (i % 2 === 1) {
+          const strong = document.createElement("strong");
+          strong.textContent = part;
+          parent.append(strong);
+        } else {
+          parent.append(document.createTextNode(part));
+        }
+      });
+    };
+    const bullet = /^([-*•]|\d+[.)])\s+/;
+    for (const block of text.trim().split(/\n\s*\n/)) {
+      const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+      // Dans un même bloc, on regroupe les lignes qui se suivent : puces d'un côté, texte de l'autre.
+      let current = null;
+      for (const line of lines) {
+        const isItem = bullet.test(line);
+        if (isItem) {
+          if (current?.tagName !== "UL") fragment.append((current = document.createElement("ul")));
+          const li = document.createElement("li");
+          addInline(li, line.replace(bullet, ""));
+          current.append(li);
+        } else {
+          if (current?.tagName !== "P") fragment.append((current = document.createElement("p")));
+          else current.append(document.createElement("br"));
+          addInline(current, line.replace(/^#+\s*/, "")); // un éventuel titre markdown devient du texte simple
+        }
+      }
+    }
+    return fragment;
+  }
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  /**
+   * Affiche la réponse lettre par lettre, comme si quelqu'un l'écrivait.
+   * On construit d'abord la bulle complète (gras, listes...), puis on vide ses textes
+   * et on les remplit petit à petit. Petite pause après la ponctuation pour un rythme naturel.
+   */
+  async function typeReply(text) {
+    const bubble = document.createElement("div");
+    bubble.className = "chat-msg bot rich";
+    bubble.append(formatReply(text));
+    messagesBox.append(bubble);
+    if (reduceMotion) {
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+      return;
+    }
+
+    // Les lecteurs d'écran annoncent la réponse une fois entière, pas lettre par lettre.
+    messagesBox.setAttribute("aria-busy", "true");
+    bubble.classList.add("writing");
+    const walker = document.createTreeWalker(bubble, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    const full = nodes.map((n) => n.textContent);
+    nodes.forEach((n) => (n.textContent = ""));
+    // Les éléments vides (puces, paragraphes) restent cachés tant qu'aucune lettre n'y est écrite.
+    const blocks = [...bubble.querySelectorAll("p, li")];
+    blocks.forEach((b) => (b.hidden = true));
+
+    // Vitesse : environ 4 secondes au maximum, quelle que soit la longueur de la réponse.
+    const total = full.join("").length;
+    const step = Math.max(1, Math.ceil(total / 300));
+    const caret = document.createElement("span");
+    caret.className = "chat-caret";
+    for (let i = 0; i < nodes.length; i++) {
+      const block = nodes[i].parentElement.closest("p, li");
+      block.hidden = false;
+      block.append(caret); // le curseur suit le bloc en cours d'écriture
+      for (let pos = 0; pos < full[i].length; ) {
+        pos = Math.min(full[i].length, pos + step);
+        nodes[i].textContent = full[i].slice(0, pos);
+        // On ne fait défiler que si le visiteur est déjà en bas (il peut remonter lire pendant l'écriture).
+        const nearBottom = messagesBox.scrollHeight - messagesBox.scrollTop - messagesBox.clientHeight < 60;
+        if (nearBottom) messagesBox.scrollTop = messagesBox.scrollHeight;
+        const last = full[i][pos - 1];
+        await wait(/[.!?:]/.test(last) ? 180 : /[,;]/.test(last) ? 80 : 14 + Math.random() * 14);
+      }
+    }
+    caret.remove();
+    bubble.classList.remove("writing");
+    messagesBox.removeAttribute("aria-busy");
+  }
+
   chatToggle.addEventListener("click", () => openChat(true));
   chatPanel.querySelector(".chat-close").addEventListener("click", () => openChat(false));
   // La touche Échap ferme le chatbot (sauf si la fenêtre de contact est ouverte : elle passe d'abord).
@@ -229,7 +335,7 @@ if (chatToggle && chatPanel) {
     input.value = "";
     addMessage(question, "user");
     history.push({ role: "user", content: question });
-    const pending = addMessage("L'assistant écrit...", "bot pending");
+    const pending = addTypingIndicator();
     input.disabled = true;
 
     try {
@@ -240,8 +346,8 @@ if (chatToggle && chatPanel) {
       const { ok, data } = await postJson("/api/chat", { messages: recent });
       pending.remove();
       if (ok) {
-        addMessage(data.reply, "bot");
         history.push({ role: "assistant", content: data.reply });
+        await typeReply(data.reply);
       } else {
         addMessage(data.error || "L'assistant ne peut pas répondre pour le moment.", "error");
         history.pop(); // la question sans réponse est retirée de l'historique
