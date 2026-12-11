@@ -134,6 +134,42 @@ export const projects = [
     featured: true,
   },
   {
+    slug: "coup-de-main",
+    name: "Coup de Main",
+    summary: "Plateforme d'entraide entre voisins pour les petits travaux du quotidien, pensée d'abord pour les seniors.",
+    highlights: [
+      "Demande d'aide en quelques questions, choix d'un voisin vérifié près de chez soi, suivi de la visite et avis.",
+      "Back-end Django : site, API REST documentée pour l'application mobile, back-office ; connexion par SMS, sans mot de passe.",
+      "Paiement en ligne avec Stripe Connect après la visite ; accessibilité : taille du texte, lecture à voix haute.",
+      "En cours de développement, à partir des maquettes Figma : une version de test est en ligne.",
+    ],
+    stack: ["Python", "Django", "Django REST Framework", "Stripe Connect", "Docker"],
+    // Adresse provisoire du serveur, en attendant le nom de domaine du projet.
+    url: "https://coupdemain.94-125-162-16.sslip.io",
+    linkLabel: "Voir le site",
+    image: "/images/projects/coup-de-main.webp",
+    status: "en cours",
+    category: "web",
+    featured: true,
+  },
+  {
+    slug: "coup-de-main-app",
+    name: "Coup de Main – application",
+    summary: "L'application mobile Coup de Main pour iOS et Android : demander de l'aide à un voisin en quelques appuis.",
+    highlights: [
+      "Application Flutter reliée à l'API REST du site : le même compte sur le web et sur le mobile.",
+      "Pensée pour les seniors : grands boutons, lecture à voix haute, dictée et code d'arrivée pour ouvrir en confiance.",
+      "Espace aidant (missions, agenda, revenus) et espace proche pour organiser l'aide d'un parent.",
+    ],
+    stack: ["Flutter", "Dart", "API REST", "Stripe"],
+    // Quand l'application sera publiée : ajouter url et remplacer le texte du lien.
+    linkLabel: "En cours de développement",
+    image: "/images/projects/coup-de-main-app.webp",
+    status: "en cours",
+    category: "mobile",
+    featured: true,
+  },
+  {
     slug: "moongrave",
     name: "Moongrave",
     summary: "Tower defense roguelike sur PC, co-développé avec Jonathan Silvestre et publié sur Steam par Colore Studio.",
@@ -159,7 +195,6 @@ export const projects = [
     image: "/images/projects/yuki-beauty.webp",
     status: "démo",
     category: "web",
-    featured: true,
   },
   {
     slug: "aprcenciel",
@@ -203,6 +238,5 @@ export const projects = [
     image: "/images/projects/portfolio.webp",
     status: "en ligne",
     category: "web",
-    featured: true,
   },
 ] as const satisfies readonly Project[];
