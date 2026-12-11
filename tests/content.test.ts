@@ -71,9 +71,9 @@ describe("pages", () => {
     expect(footer).toContain('href="https://www.linkedin.com/in/guillaume-mendez-dev/"');
   });
 
-  it("présente Coup de Main (site et application) en cours de développement, avec leurs captures", async () => {
+  it("présente Coup de Main (site et application) et l'application Vimaax, avec leurs captures", async () => {
     const res = await app.inject({ method: "GET", url: "/realisations" });
-    for (const slug of ["coup-de-main", "coup-de-main-app"]) {
+    for (const slug of ["coup-de-main", "coup-de-main-app", "vimaax-app"]) {
       expect(res.body).toContain(`id="projet-${slug}"`);
       expect(res.body).toContain(`/images/projects/${slug}.webp`);
       const image = await app.inject({ method: "GET", url: `/images/projects/${slug}.webp` });

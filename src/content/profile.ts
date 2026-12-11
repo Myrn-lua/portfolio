@@ -129,6 +129,7 @@ export const projects = [
     // Quand l'application sera publiée : ajouter url: "https://play.google.com/store/apps/details?id=..."
     // et remplacer le texte par linkLabel: "Voir sur le Play Store".
     linkLabel: "Bientôt sur le Play Store",
+    image: "/images/projects/vimaax-app.webp",
     status: "en cours",
     category: "mobile",
     featured: true,
