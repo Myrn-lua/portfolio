@@ -55,6 +55,19 @@ describe("pages", () => {
     expect(res.body).toContain('id="contact-dialog"');
   });
 
+  it("GET /umbravel/confidentialite est publique (français et anglais), mais sans lien depuis le site", async () => {
+    const res = await app.inject({ method: "GET", url: "/umbravel/confidentialite" });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain("<h1>Politique de confidentialité — Umbravel Idle RPG</h1>");
+    expect(res.body).toContain("<h1>Privacy Policy — Umbravel Idle RPG</h1>");
+    expect(res.body).toContain("com.colorestudio.umbravel");
+    expect(res.body).toContain('<meta name="robots" content="noindex">');
+    for (const url of ["/", "/realisations", "/mentions-legales", "/sitemap.xml", "/robots.txt"]) {
+      const page = await app.inject({ method: "GET", url });
+      expect(page.body).not.toContain("/umbravel/");
+    }
+  });
+
   it("GET /realisations affiche tous les projets", async () => {
     const res = await app.inject({ method: "GET", url: "/realisations" });
     expect(res.statusCode).toBe(200);

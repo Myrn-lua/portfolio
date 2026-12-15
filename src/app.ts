@@ -24,6 +24,7 @@ import { contactRoutes } from "./routes/contact.js";
 import { chatRoutes } from "./routes/chat.js";
 import { renderHome } from "./views/home.js";
 import { renderLegal } from "./views/legal.js";
+import { renderUmbravelPrivacy } from "./views/umbravel-privacy.js";
 import { renderRealisations } from "./views/realisations.js";
 
 /** Dépendances qu'on peut remplacer (surtout dans les tests). */
@@ -128,6 +129,11 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
 
   app.get("/mentions-legales", async (_request, reply) => {
     return reply.type("text/html; charset=utf-8").send(renderLegal({ siteUrl: config.siteUrl, chatEnabled: Boolean(assistant) }));
+  });
+
+  // Politique de confidentialité du jeu Umbravel (pour Google Play). Aucun lien sur le site : accès par l'adresse seulement.
+  app.get("/umbravel/confidentialite", async (_request, reply) => {
+    return reply.type("text/html; charset=utf-8").send(renderUmbravelPrivacy({ siteUrl: config.siteUrl, chatEnabled: Boolean(assistant) }));
   });
 
   // --- Référencement (SEO) ---
