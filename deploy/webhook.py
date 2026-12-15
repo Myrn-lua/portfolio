@@ -25,7 +25,7 @@ import os
 import re
 import subprocess
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 SECRET = os.environ["WEBHOOK_SECRET"].encode()
@@ -63,6 +63,9 @@ def decide(event: str, payload: dict) -> tuple[int, str, str | None]:
 
 
 class Handler(BaseHTTPRequestHandler):
+    # Coupe une connexion muette (robots) au bout de 15 s au lieu de l'attendre sans fin
+    timeout = 15
+
     def _reply(self, code: int, msg: str) -> None:
         self.send_response(code)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
@@ -102,4 +105,5 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     print(f"Webhook portfolio en écoute sur le port {PORT} (branche {BRANCH}, workflow {WORKFLOW})", flush=True)
-    HTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+    # Une connexion par fil : une connexion bloquée n'empêche plus GitHub de passer
+    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
