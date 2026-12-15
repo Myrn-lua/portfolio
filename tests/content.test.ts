@@ -68,6 +68,16 @@ describe("pages", () => {
     }
   });
 
+  it("GET /umbravel/conditions est publique (français et anglais), liée depuis la politique de confidentialité", async () => {
+    const res = await app.inject({ method: "GET", url: "/umbravel/conditions" });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain("<h1>Conditions de vente — Umbravel Idle RPG</h1>");
+    expect(res.body).toContain("<h1>Terms of Sale — Umbravel Idle RPG</h1>");
+    expect(res.body).toContain('<meta name="robots" content="noindex">');
+    const privacy = await app.inject({ method: "GET", url: "/umbravel/confidentialite" });
+    expect(privacy.body).toContain('href="/umbravel/conditions"');
+  });
+
   it("GET /realisations affiche tous les projets", async () => {
     const res = await app.inject({ method: "GET", url: "/realisations" });
     expect(res.statusCode).toBe(200);
