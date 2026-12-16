@@ -20,7 +20,7 @@ export function renderUmbravelTerms({ siteUrl, chatEnabled }: { siteUrl: string;
     <section class="section legal">
       <div class="container legal-inner">
         <h1>Conditions de vente — Umbravel Idle RPG</h1>
-        <p>Dernière mise à jour : 15 décembre 2026</p>
+        <p>Dernière mise à jour : 16 décembre 2026</p>
         <p>Ces conditions concernent l'achat intégré proposé dans le jeu mobile <strong>Umbravel Idle RPG</strong>, édité par <strong>Colore Studio</strong> (Guillaume MENDEZ, CO-LORE, entrepreneur individuel, SIRET 533 282 596 00030, 1 rue Edouard Przybylski, 05200 Embrun).</p>
 
         <h2>Le jeu</h2>
@@ -30,7 +30,7 @@ export function renderUmbravelTerms({ siteUrl, chatEnabled }: { siteUrl: string;
         <ul>
           <li>C'est un achat unique, sans abonnement ni renouvellement.</li>
           <li>Il donne les récompenses de la boutique et le doublement des gains d'absence sans regarder de publicité. Les temps de recharge des offres restent les mêmes.</li>
-          <li>Il est lié au compte Google utilisé pour l'achat. Le bouton « Restaurer mes achats » le rétablit sur un autre appareil Android relié à ce compte.</li>
+          <li>Il est lié au compte Google utilisé pour l'achat. Le bouton « Déjà acheté ? Retrouver mon achat » de la Boutique le rétablit sur un autre appareil Android relié à ce compte.</li>
         </ul>
 
         <h2>Prix et paiement</h2>
@@ -57,7 +57,7 @@ export function renderUmbravelTerms({ siteUrl, chatEnabled }: { siteUrl: string;
     <section class="section legal" lang="en">
       <div class="container legal-inner">
         <h1>Terms of Sale — Umbravel Idle RPG</h1>
-        <p>Last updated: December 15, 2026</p>
+        <p>Last updated: December 16, 2026</p>
         <p>These terms cover the in-app purchase offered in the mobile game <strong>Umbravel Idle RPG</strong>, published by <strong>Colore Studio</strong> (Guillaume MENDEZ, CO-LORE, sole trader, SIRET 533 282 596 00030, 1 rue Edouard Przybylski, 05200 Embrun, France).</p>
 
         <h2>The game</h2>
@@ -67,7 +67,7 @@ export function renderUmbravelTerms({ siteUrl, chatEnabled }: { siteUrl: string;
         <ul>
           <li>It is a one-time purchase, with no subscription and no renewal.</li>
           <li>It gives the shop rewards and doubled offline gains without watching an ad. The cooldowns of the offers stay the same.</li>
-          <li>It is tied to the Google account used for the purchase. The "Restaurer mes achats" (restore purchases) button brings it back on another Android device using that account.</li>
+          <li>It is tied to the Google account used for the purchase. The "Already purchased? Restore it" button in the Shop brings it back on another Android device using that account.</li>
         </ul>
 
         <h2>Price and payment</h2>
