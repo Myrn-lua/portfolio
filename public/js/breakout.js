@@ -41,7 +41,10 @@ if (canvas) {
 
   const paddle = { w: 110, h: 12, x: W / 2 - 55, y: H - 30 };
   const ball = { x: W / 2, y: H - 44, r: 7, dx: 0, dy: 0, trail: [] };
-  let launched = false, score = 0, lives = 3, message = "Espace ou clic pour lancer", keys = {};
+  // Sur un écran tactile, on parle de toucher l'écran plutôt que de la touche Espace.
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  const launchText = touch ? "Touchez pour lancer" : "Espace ou clic pour lancer";
+  let launched = false, score = 0, lives = 3, message = launchText, keys = {};
 
   function resetBall() {
     launched = false;
@@ -114,10 +117,10 @@ if (canvas) {
 
     if (ball.y > H + ball.r) {
       lives -= 1;
-      message = lives > 0 ? "Encore un essai : Espace ou clic" : "Game over · Espace pour rejouer";
+      message = lives > 0 ? `Encore un essai · ${launchText}` : (touch ? "Game over · touchez pour rejouer" : "Game over · Espace pour rejouer");
       resetBall();
     }
-    if (bricks.every((b) => !b.alive)) { message = "Bravo, 404 vaincu ! Espace pour rejouer"; resetBall(); }
+    if (bricks.every((b) => !b.alive)) { message = touch ? "Bravo ! Touchez pour rejouer" : "Bravo, 404 vaincu ! Espace pour rejouer"; resetBall(); }
     updateHud();
   }
 
@@ -153,7 +156,16 @@ if (canvas) {
     ctx.shadowBlur = 0;
     if (message) {
       ctx.fillStyle = "#FBF3E4";
-      ctx.font = "600 18px 'JetBrains Mono', Consolas, monospace";
+      // Le jeu est dessiné en 760 px de large puis réduit à la taille de l'écran :
+      // on grossit le texte d'autant pour qu'il reste lisible (environ 14 px à l'écran) sur téléphone.
+      const shown = canvas.getBoundingClientRect().width || W;
+      const size = Math.min(Math.max(18, (14 * W) / shown), 40);
+      let px = Math.round(size);
+      ctx.font = `600 ${px}px 'JetBrains Mono', Consolas, monospace`;
+      while (px > 12 && ctx.measureText(message).width > W - 40) { // le texte doit tenir dans l'écran
+        px -= 1;
+        ctx.font = `600 ${px}px 'JetBrains Mono', Consolas, monospace`;
+      }
       ctx.textAlign = "center";
       ctx.fillText(message, W / 2, H - 70);
     }

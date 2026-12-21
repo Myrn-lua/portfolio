@@ -283,9 +283,9 @@ nav { display: flex; gap: 1.2rem; align-items: center; }
 
 .sheet-grid { display: grid; grid-template-columns: 270px 1fr 340px; gap: 1.4rem; align-items: start; }
 .sheet-box { padding: 1.3rem; border-radius: 16px; background: rgb(20 11 38 / 55%); border: 1px solid rgb(242 181 68 / 28%); }
-.box-title { display: flex; align-items: center; justify-content: center; gap: .7rem; margin: 0 0 1.2rem; font-size: 1.05rem;
+.box-title { display: flex; align-items: center; justify-content: center; gap: .7rem; margin: 0 0 1.2rem; text-align: center; text-wrap: balance; font-size: 1.05rem;
   letter-spacing: .12em; color: var(--gold); }
-.box-title::before, .box-title::after { content: ""; width: 18px; height: 2px; background: currentColor; }
+.box-title::before, .box-title::after { content: ""; flex-shrink: 0; width: 18px; height: 2px; background: currentColor; }
 .stats { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: .7rem; }
 .stat { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 112px; padding: .6rem .4rem;
   border-radius: 12px; text-align: center; background: color-mix(in srgb, var(--tone) 10%, var(--night));
@@ -382,7 +382,7 @@ nav { display: flex; gap: 1.2rem; align-items: center; }
 .loot { display: flex; flex-direction: column; gap: .15rem; margin: auto 0 0 !important; padding: .7rem .8rem; border-radius: 10px;
   background: rgb(20 11 38 / 60%); border: 1px dashed color-mix(in srgb, var(--tone) 55%, transparent); color: var(--ink) !important; font-weight: 600; }
 .loot span { font-family: var(--mono); font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: var(--tone); }
-.quest-done { width: fit-content; margin: 2.6rem auto 0; padding: .7rem 1.4rem; border-radius: 999px; font-family: var(--display);
+.quest-done { width: fit-content; max-width: 100%; text-align: center; text-wrap: balance; margin: 2.6rem auto 0; padding: .7rem 1.4rem; border-radius: 999px; font-family: var(--display);
    font-weight: 800; font-size: 1.1rem; color: #2a1206; background: var(--grad-gold); box-shadow: 0 0 34px rgb(242 181 68 / 45%); }
 
 /* ---------- Bandeau contact ---------- */
@@ -676,6 +676,9 @@ input:focus, textarea:focus { outline: none; border-color: var(--gold); box-shad
   .pips i { width: 10px; }
   .box-title { font-size: .92rem; letter-spacing: .05em; gap: .5rem; }
   .box-title::before, .box-title::after { width: 12px; }
+  /* Titre long (« Sous le capot ») : sur deux lignes, centré, sans les petits traits */
+  .under-hood .box-title::before, .under-hood .box-title::after { display: none; }
+  .quest-done { font-size: 1rem; padding: .7rem 1.2rem; border-radius: 18px; }
   .projects { grid-template-columns: 1fr; }
   .quest-path { grid-template-columns: 1fr; gap: 2.8rem; }
   .chapter:not(:last-child)::after, .chapter:nth-child(2)::after { display: block; content: "↓"; right: auto; left: 50%; top: auto; bottom: -2.4rem; translate: -50% 0; }
