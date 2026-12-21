@@ -27,6 +27,8 @@ import { renderLegal } from "./views/legal.js";
 import { renderUmbravelPrivacy } from "./views/umbravel-privacy.js";
 import { renderUmbravelTerms } from "./views/umbravel-terms.js";
 import { renderRealisations } from "./views/realisations.js";
+import { renderStudio } from "./views/studio.js";
+import { renderNotFound } from "./views/not-found.js";
 
 /** Dépendances qu'on peut remplacer (surtout dans les tests). */
 export type AppDeps = {
@@ -43,10 +45,11 @@ const publicDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 const SITEMAP_PAGES = [
   { path: "/", priority: "1.0" },
   { path: "/realisations", priority: "0.8" },
+  { path: "/studio", priority: "0.7" },
 ];
 
 /** Date de dernière mise à jour du contenu, annoncée à Google dans le sitemap (à changer quand on modifie les textes). */
-const CONTENT_UPDATED = "2026-12-08";
+const CONTENT_UPDATED = "2026-12-21";
 
 /** Réglages des logs (bibliothèque Pino, intégrée à Fastify). */
 function loggerOptions(config: Config): FastifyServerOptions["logger"] {
@@ -128,6 +131,11 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
     return reply.type("text/html; charset=utf-8").send(renderRealisations({ siteUrl: config.siteUrl, chatEnabled: Boolean(assistant) }));
   });
 
+  // Le studio de jeux : Moongrave et Umbravel.
+  app.get("/studio", async (_request, reply) => {
+    return reply.type("text/html; charset=utf-8").send(renderStudio({ siteUrl: config.siteUrl, chatEnabled: Boolean(assistant) }));
+  });
+
   app.get("/mentions-legales", async (_request, reply) => {
     return reply.type("text/html; charset=utf-8").send(renderLegal({ siteUrl: config.siteUrl, chatEnabled: Boolean(assistant) }));
   });
@@ -169,8 +177,8 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
       lang: "fr",
       start_url: "/",
       display: "browser",
-      theme_color: "#2f5bd3",
-      background_color: "#ffffff",
+      theme_color: "#140B26",
+      background_color: "#140B26",
       icons: [
         { src: "/images/icon-192.png", sizes: "192x192", type: "image/png" },
         { src: "/images/icon-512.png", sizes: "512x512", type: "image/png" },
@@ -183,10 +191,11 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
     if (request.url.startsWith("/api/")) {
       return reply.code(404).send({ error: "Route introuvable." });
     }
+    // Page 404 jouable : un casse-briques dont les briques dessinent « 404 ».
     return reply
       .code(404)
       .type("text/html; charset=utf-8")
-      .send('<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Page introuvable</title><link rel="stylesheet" href="/css/style.css"><main class="container section"><h1>Page introuvable</h1><p><a href="/">Retour à l\'accueil</a></p></main></html>');
+      .send(renderNotFound({ siteUrl: config.siteUrl, chatEnabled: Boolean(assistant) }));
   });
 
   // --- Erreurs inattendues : on log tout, mais on ne montre jamais les détails techniques au visiteur ---

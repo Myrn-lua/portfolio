@@ -6,7 +6,8 @@
  */
 import { profile, projects } from "../content/profile.js";
 import { html } from "./html.js";
-import { contactButton, renderPage, siteJsonLd } from "./layout.js";
+import { browserWindow, contactSection, kicker } from "./colore-ui.js";
+import { renderPage, siteJsonLd } from "./layout.js";
 import { projectCard, projectJsonLd } from "./projects.js";
 
 export function renderRealisations({ siteUrl, chatEnabled }: { siteUrl: string; chatEnabled: boolean }): string {
@@ -47,29 +48,36 @@ export function renderRealisations({ siteUrl, chatEnabled }: { siteUrl: string; 
     path: "/realisations",
     chatEnabled,
     jsonLd,
+    active: "realisations",
     content: html`
-    <section class="section page-top">
-      <div class="container">
-        <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> <span aria-hidden="true">/</span> Réalisations</nav>
-        <div class="section-head">
-          <p class="kicker">Réalisations</p>
-          <h1 class="page-title">Tous mes projets</h1>
+    <section class="page-hero dev-hero">
+      <div class="dev-grid-bg" aria-hidden="true"></div>
+      <div class="container dev-hero-inner">
+        <div class="dev-hero-text">
+          <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> <span aria-hidden="true">/</span> Réalisations</nav>
+          ${kicker("Réalisations · développement")}
+          <h1 class="page-title">Toutes mes quêtes</h1>
           <p class="section-intro">
-            Sites web, API, applications mobiles et jeu vidéo : des projets livrés pour des clients,
-            des produits en cours et des réalisations personnelles.
+            Sites web, e-commerce, API et applications mobiles : des projets livrés pour des clients,
+            des produits en cours et des réalisations personnelles, du premier commit à la mise en ligne.
           </p>
+          <p class="dev-chips"><span>Django</span><span>Node.js · TypeScript</span><span>Flutter</span><span>Stripe</span><span>Docker</span></p>
         </div>
+        <div class="dev-hero-visual" aria-hidden="true">
+          ${browserWindow("/images/colore/vimaax-accueil.webp", "Vimaax · coach IA", "dv-back", true)}
+          ${browserWindow("/images/projects/coup-de-main.webp", "Coup de Main", "dv-front", true)}
+          <pre class="terminal"><code><span class="p">$</span> git push origin main
+<span class="ok">✓</span> tests (Vitest) : réussis
+<span class="ok">✓</span> image Docker construite
+<span class="go">→</span> en ligne : colore-studio.fr</code></pre>
+        </div>
+      </div>
+    </section>
+    <section class="section quests-section">
+      <div class="container">
         <div class="grid projects">${projects.map((p) => projectCard(p, 2))}</div>
       </div>
     </section>
-    <section class="section cta">
-      <div class="container cta-inner">
-        <div>
-          <h2>Un projet du même genre ?</h2>
-          <p>Écrivez-moi en quelques lignes : je vous réponds sous 48 h.</p>
-        </div>
-        <div class="cta-actions">${contactButton("Me contacter", "button button-light")}</div>
-      </div>
-    </section>`,
+    ${contactSection("Un projet du même genre ?")}`,
   });
 }

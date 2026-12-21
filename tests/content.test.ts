@@ -62,7 +62,7 @@ describe("pages", () => {
     expect(res.body).toContain("<h1>Privacy Policy — Umbravel Idle RPG</h1>");
     expect(res.body).toContain("com.colorestudio.umbravel");
     expect(res.body).toContain('<meta name="robots" content="noindex">');
-    for (const url of ["/", "/realisations", "/mentions-legales", "/sitemap.xml", "/robots.txt"]) {
+    for (const url of ["/", "/realisations", "/studio", "/mentions-legales", "/sitemap.xml", "/robots.txt"]) {
       const page = await app.inject({ method: "GET", url });
       expect(page.body).not.toContain("/umbravel/");
     }
@@ -87,6 +87,33 @@ describe("pages", () => {
     expect(res.body).toContain('href="https://github.com/Myrn-lua/portfolio"');
   });
 
+  it("GET /studio présente les deux jeux du studio", async () => {
+    const res = await app.inject({ method: "GET", url: "/studio" });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain('id="moongrave"');
+    expect(res.body).toContain('id="umbravel"');
+    expect(res.body).toContain("https://store.steampowered.com/app/2386300/Moongrave/");
+    expect(res.body).toContain("Google Play Billing");
+    expect(res.body).toContain('<link rel="canonical" href="https://exemple.test/studio">');
+    // Le menu met en avant la page en cours.
+    expect(res.body).toContain('<a href="/studio" aria-current="page">Studio de jeux</a>');
+    // Les images de la page existent.
+    for (const file of ["moongrave-keyart.webp", "umbravel-combat.webp", "umbravel-icone.webp"]) {
+      const image = await app.inject({ method: "GET", url: `/images/colore/${file}` });
+      expect(image.statusCode).toBe(200);
+    }
+  });
+
+  it("l'accueil montre les deux mondes : le développeur et le studio de jeux", async () => {
+    const res = await app.inject({ method: "GET", url: "/" });
+    expect(res.body).toContain('<h1 class="brand-title">');
+    expect(res.body).toContain('href="/studio"');
+    expect(res.body).toContain('id="competences"');
+    // La fiche de personnage : niveau de chaque compétence sur une jauge de 10 crans.
+    expect(res.body).toContain("Niv. 19");
+    expect(res.body.match(/<i class="on"><\/i>/g)?.length).toBeGreaterThan(0);
+  });
+
   it("le pied de page renvoie vers le dépôt GitHub du site et vers LinkedIn", async () => {
     const res = await app.inject({ method: "GET", url: "/" });
     const footer = res.body.slice(res.body.indexOf('<footer class="site-footer">'));
@@ -105,7 +132,7 @@ describe("pages", () => {
   });
 
   it("l'en-tête a un bouton menu (téléphone) relié à la liste des pages", async () => {
-    for (const url of ["/", "/realisations", "/mentions-legales"]) {
+    for (const url of ["/", "/realisations", "/studio", "/mentions-legales"]) {
       const res = await app.inject({ method: "GET", url });
       expect(res.body).toContain('<div class="nav-links" id="nav-links">');
       expect(res.body).toContain('aria-controls="nav-links"');
@@ -143,6 +170,7 @@ describe("pages", () => {
     const sitemap = await app.inject({ method: "GET", url: "/sitemap.xml" });
     expect(sitemap.body).toContain("<loc>https://exemple.test/</loc>");
     expect(sitemap.body).toContain("<loc>https://exemple.test/realisations</loc>");
+    expect(sitemap.body).toContain("<loc>https://exemple.test/studio</loc>");
     // Les mentions légales sont « noindex » : elles ne doivent pas être dans le sitemap.
     expect(sitemap.body).not.toContain("mentions-legales");
     const manifest = await app.inject({ method: "GET", url: "/site.webmanifest" });
@@ -153,6 +181,10 @@ describe("pages", () => {
     const page = await app.inject({ method: "GET", url: "/nexiste-pas" });
     expect(page.statusCode).toBe(404);
     expect(page.body).toContain("Page introuvable");
+    // La page 404 est jouable : un casse-briques (public/js/breakout.js).
+    expect(page.body).toContain('<canvas id="breakout"');
+    expect(page.body).toMatch(/<script src="\/js\/breakout\.js\?v=[^"]+" defer><\/script>/);
+    expect(page.body).toContain('<meta name="robots" content="noindex">');
     const api = await app.inject({ method: "GET", url: "/api/nexiste-pas" });
     expect(api.statusCode).toBe(404);
     expect(api.json()).toEqual({ error: "Route introuvable." });

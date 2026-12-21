@@ -31,7 +31,20 @@ export type PageOptions = {
   jsonLd?: object;
   /** true = demande à Google de ne pas indexer la page (ex. mentions légales). */
   noindex?: boolean;
+  /** Lien du menu à mettre en avant (la page en cours). */
+  active?: NavKey;
+  /** Scripts propres à la page, en plus de main.js (ex. le casse-briques de la page 404). */
+  scripts?: string[];
 };
+
+/** Les liens du menu principal. */
+type NavKey = "competences" | "realisations" | "studio" | "methode";
+const NAV: { key: NavKey; href: string; label: string }[] = [
+  { key: "competences", href: "/#competences", label: "Compétences" },
+  { key: "realisations", href: "/realisations", label: "Réalisations" },
+  { key: "studio", href: "/studio", label: "Studio de jeux" },
+  { key: "methode", href: "/#methode", label: "Méthode" },
+];
 
 /**
  * Empreinte d'un fichier de public/ (8 caractères), ajoutée à son adresse : /css/style.css?v=3f2a91c0.
@@ -49,6 +62,25 @@ function assetVersion(file: string): string {
 }
 const CSS_URL = `/css/style.css?v=${assetVersion("css/style.css")}`;
 const JS_URL = `/js/main.js?v=${assetVersion("js/main.js")}`;
+
+/** Adresse d'un script de public/js avec son empreinte (même principe que CSS_URL). */
+export function scriptUrl(file: string): string {
+  return `/js/${file}?v=${assetVersion(`js/${file}`)}`;
+}
+
+/**
+ * Le logo : un blason « GM » doré, puis COLORE STUDIO.
+ * CO et LORE ont chacun leur couleur : CO comme couleur, communication, coopération ;
+ * LORE comme l'histoire qu'on raconte.
+ */
+export function logoMark(size = 44): SafeHtml {
+  return html`<svg class="crest" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true">
+    <defs><linearGradient id="crest-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD27A"/><stop offset=".55" stop-color="#F2B544"/><stop offset="1" stop-color="#E2364F"/></linearGradient></defs>
+    <path d="M24 2 43 9v15c0 11-8 18-19 22C13 42 5 35 5 24V9z" fill="url(#crest-g)"/>
+    <path d="M24 6 39 11.5V24c0 9-6.5 15-15 18.5C15.5 39 9 33 9 24V11.5z" fill="#2A1650" stroke="#FFD27A" stroke-opacity=".5"/>
+    <text x="24" y="30" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="900" font-size="15" fill="#FFD27A">GM</text>
+  </svg>`;
+}
 
 /**
  * Données structurées communes (schema.org, format JSON-LD) : la personne, l'entreprise et le site.
@@ -111,21 +143,19 @@ export function contactButton(label: string, className = "button"): SafeHtml {
 }
 
 /** En-tête collant en haut de la page. */
-function header(): SafeHtml {
+function header(active?: NavKey): SafeHtml {
   return html`
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="/" aria-label="${profile.name}, retour en haut">
-        <span class="logo-mark">GM</span>
-        <span class="logo-text">${profile.name}<small>${profile.company}</small></span>
+      <a class="logo" href="/" aria-label="${profile.name} – ${profile.company}, retour à l'accueil">
+        ${logoMark()}
+        <span class="logo-text"><span class="logo-name"><b class="co">CO</b><b class="lore">LORE</b> STUDIO</span><small>couleur · communication · coopération</small></span>
       </a>
       <nav aria-label="Navigation principale">
         <div class="nav-links" id="nav-links">
-          <a href="/#competences">Compétences</a>
-          <a href="/realisations">Réalisations</a>
-          <a href="/#methode">Méthode</a>
+          ${NAV.map((l) => html`<a href="${l.href}"${l.key === active ? new SafeHtml(' aria-current="page"') : ""}>${l.label}</a>`)}
         </div>
-        ${contactButton("Me contacter", "button button-small")}
+        ${contactButton("Me contacter", "button button-gold button-small")}
         <!-- Bouton « burger » : visible seulement sur téléphone, il ouvre la liste des pages (main.js) -->
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Ouvrir le menu">
           <span class="menu-icon-open">${icon("menu", 22)}</span><span class="menu-icon-close">${icon("close", 22)}</span>
@@ -139,9 +169,12 @@ function footer(): SafeHtml {
   return html`
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div>
+      <div class="footer-brand">
+        ${logoMark(36)}
+        <div>
         <p>© ${new Date().getFullYear()} ${profile.name} – ${profile.company}. Site développé en Node.js / TypeScript.</p>
         <p class="legal-line">${legal.status} · SIRET ${legal.siret} · <a href="/mentions-legales">Mentions légales</a></p>
+        </div>
       </div>
       <p class="footer-links">
         <a href="${profile.links.github}" target="_blank" rel="noopener">${icon("github", 18)} GitHub</a>
@@ -234,7 +267,7 @@ export function renderPage(opts: PageOptions): string {
   <title>${opts.title}</title>
   <meta name="description" content="${opts.description}">
   ${opts.noindex && html`<meta name="robots" content="noindex">`}
-  <meta name="theme-color" content="#2f5bd3">
+  <meta name="theme-color" content="#140B26">
   <link rel="canonical" href="${url}">
   <meta name="author" content="${profile.name}">
   <!-- Open Graph : l'aperçu (titre, texte, image) quand le lien est partagé sur LinkedIn, WhatsApp, Slack... -->
@@ -253,15 +286,17 @@ export function renderPage(opts: PageOptions): string {
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <!-- On précharge la police principale pour éviter un « saut » du texte à l'affichage -->
+  <!-- On précharge la police du texte et celle des titres pour éviter un « saut » du texte à l'affichage -->
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${CSS_URL}">
   ${jsonLd && html`<script type="application/ld+json">${new SafeHtml(jsonLd)}</script>`}
   <script src="${JS_URL}" defer></script>
+  ${(opts.scripts ?? []).map((src) => html`<script src="${src}" defer></script>`)}
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
-  ${header()}
+  ${header(opts.active)}
   <main id="contenu">${opts.content}</main>
   ${footer()}
   ${contactDialog()}
