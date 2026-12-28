@@ -1,5 +1,5 @@
 /**
- * umbravel-terms.ts — Les conditions de vente de l'achat « Sans pubs » du jeu « Umbravel Idle RPG »
+ * umbravel-terms.ts — Les conditions de vente des achats intégrés du jeu « Umbravel Idle RPG »
  * (GET /umbravel/conditions).
  *
  * Page publique sans lien depuis le reste du site : on y accède par la politique de confidentialité du jeu.
@@ -11,7 +11,7 @@ import { renderPage } from "./layout.js";
 export function renderUmbravelTerms({ siteUrl, chatEnabled }: { siteUrl: string; chatEnabled: boolean }): string {
   return renderPage({
     title: "Conditions de vente – Umbravel Idle RPG",
-    description: "Conditions de vente de l'achat intégré du jeu mobile Umbravel Idle RPG, édité par Colore Studio.",
+    description: "Conditions de vente des achats intégrés du jeu mobile Umbravel Idle RPG, édité par Colore Studio.",
     siteUrl,
     path: "/umbravel/conditions",
     chatEnabled,
@@ -20,18 +20,21 @@ export function renderUmbravelTerms({ siteUrl, chatEnabled }: { siteUrl: string;
     <section class="section legal">
       <div class="container legal-inner">
         <h1>Conditions de vente — Umbravel Idle RPG</h1>
-        <p>Dernière mise à jour : 16 décembre 2026</p>
-        <p>Ces conditions concernent l'achat intégré proposé dans le jeu mobile <strong>Umbravel Idle RPG</strong>, édité par <strong>Colore Studio</strong> (Guillaume MENDEZ, CO-LORE, entrepreneur individuel, SIRET 533 282 596 00030, 1 rue Edouard Przybylski, 05200 Embrun).</p>
+        <p>Dernière mise à jour : 28 décembre 2026</p>
+        <p>Ces conditions concernent les achats intégrés proposés dans le jeu mobile <strong>Umbravel Idle RPG</strong>, édité par <strong>Colore Studio</strong> (Guillaume MENDEZ, CO-LORE, entrepreneur individuel, SIRET 533 282 596 00030, 1 rue Edouard Przybylski, 05200 Embrun).</p>
 
         <h2>Le jeu</h2>
         <p>Le jeu est gratuit. Il propose des publicités facultatives : vous choisissez d'en regarder une pour recevoir une récompense dans le jeu.</p>
 
-        <h2>L'achat « Sans pubs »</h2>
+        <h2>Les achats intégrés</h2>
+        <p>Ce sont des achats uniques, sans abonnement, sans renouvellement et sans contenu tiré au hasard à acheter de nouveau. Aucun n'est nécessaire pour finir le jeu.</p>
         <ul>
-          <li>C'est un achat unique, sans abonnement ni renouvellement.</li>
-          <li>Il donne les récompenses de la boutique et le doublement des gains d'absence sans regarder de publicité. Les temps de recharge des offres restent les mêmes.</li>
-          <li>Il est lié au compte Google utilisé pour l'achat. Le bouton « Déjà acheté ? Retrouver mon achat » de la Boutique le rétablit sur un autre appareil Android relié à ce compte.</li>
+          <li><strong>Sans pubs</strong> : donne les récompenses de la boutique et le doublement de l'or gagné pendant votre absence sans regarder de publicité. Les temps de recharge des offres restent les mêmes.</li>
+          <li><strong>Pack de départ</strong> : donne une seule fois par partie un objet de rareté épique meilleur que celui que vous portez, de l'or (300 fois ce que rapporte un monstre de votre étage le plus haut) et 85 composants de forge (60 communs, 20 inhabituels, 5 rares). Le type de l'objet et ses statistiques sont choisis par le jeu.</li>
+          <li><strong>Pack confort</strong> : ajoute définitivement 30 places dans le sac et compte les gains d'absence jusqu'à 12 heures au lieu de 8.</li>
+          <li><strong>Pack complet</strong> : réunit les trois achats ci-dessus.</li>
         </ul>
+        <p>Ils sont liés au compte Google utilisé pour l'achat. Le bouton « Déjà acheté ? Retrouver mes achats » de la Boutique les rétablit sur un autre appareil Android relié à ce compte.</p>
 
         <h2>Prix et paiement</h2>
         <p>Le prix est affiché toutes taxes comprises dans le jeu et par Google Play avant la validation. Le paiement est traité par Google Play : nous ne recevons jamais vos coordonnées bancaires.</p>
@@ -57,18 +60,21 @@ export function renderUmbravelTerms({ siteUrl, chatEnabled }: { siteUrl: string;
     <section class="section legal" lang="en">
       <div class="container legal-inner">
         <h1>Terms of Sale — Umbravel Idle RPG</h1>
-        <p>Last updated: December 16, 2026</p>
-        <p>These terms cover the in-app purchase offered in the mobile game <strong>Umbravel Idle RPG</strong>, published by <strong>Colore Studio</strong> (Guillaume MENDEZ, CO-LORE, sole trader, SIRET 533 282 596 00030, 1 rue Edouard Przybylski, 05200 Embrun, France).</p>
+        <p>Last updated: December 28, 2026</p>
+        <p>These terms cover the in-app purchases offered in the mobile game <strong>Umbravel Idle RPG</strong>, published by <strong>Colore Studio</strong> (Guillaume MENDEZ, CO-LORE, sole trader, SIRET 533 282 596 00030, 1 rue Edouard Przybylski, 05200 Embrun, France).</p>
 
         <h2>The game</h2>
         <p>The game is free. It offers optional ads: you choose to watch one to receive an in-game reward.</p>
 
-        <h2>The "Sans pubs" (no ads) purchase</h2>
+        <h2>The in-app purchases</h2>
+        <p>They are one-time purchases, with no subscription, no renewal and no random content to buy again. None of them is needed to finish the game.</p>
         <ul>
-          <li>It is a one-time purchase, with no subscription and no renewal.</li>
-          <li>It gives the shop rewards and doubled offline gains without watching an ad. The cooldowns of the offers stay the same.</li>
-          <li>It is tied to the Google account used for the purchase. The "Already purchased? Restore it" button in the Shop brings it back on another Android device using that account.</li>
+          <li><strong>No Ads</strong>: gives the shop rewards and doubled offline gold without watching an ad. The cooldowns of the offers stay the same.</li>
+          <li><strong>Starter Pack</strong>: gives, once per game save, one item of epic rarity better than the one you wear, gold (300 times what a monster of your highest floor gives) and 85 forge components (60 common, 20 uncommon, 5 rare). The game chooses the type and the statistics of the item.</li>
+          <li><strong>Comfort Pack</strong>: permanently adds 30 bag slots and counts offline gains up to 12 hours instead of 8.</li>
+          <li><strong>Complete Pack</strong>: contains the three purchases above.</li>
         </ul>
+        <p>They are tied to the Google account used for the purchase. The "Already purchased? Restore it" button in the Shop brings them back on another Android device using that account.</p>
 
         <h2>Price and payment</h2>
         <p>The price is shown, taxes included where applicable, in the game and by Google Play before you confirm. Google Play processes the payment: we never receive your bank details.</p>

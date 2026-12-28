@@ -21,14 +21,14 @@ export function renderUmbravelPrivacy({ siteUrl, chatEnabled }: { siteUrl: strin
     <section class="section legal">
       <div class="container legal-inner">
         <h1>Politique de confidentialité — Umbravel Idle RPG</h1>
-        <p>Dernière mise à jour : 15 décembre 2026</p>
+        <p>Dernière mise à jour : 28 décembre 2026</p>
         <p>Cette politique concerne le jeu mobile <strong>Umbravel Idle RPG</strong> (<code>com.colorestudio.umbravel</code>), édité par <strong>Colore Studio</strong> (Guillaume MENDEZ, CO-LORE).</p>
 
         <h2>En bref</h2>
         <ul>
           <li>Nous n'avons pas de serveur de jeu et nous ne recevons aucune donnée sur votre partie.</li>
           <li>Le jeu affiche des publicités de Google AdMob, seulement quand vous choisissez d'en regarder une. AdMob traite pour cela des données sur votre appareil.</li>
-          <li>L'achat « Sans pubs » et la sauvegarde en ligne, tous deux facultatifs, passent par votre compte Google.</li>
+          <li>Les achats intégrés et la sauvegarde en ligne, tous deux facultatifs, passent par votre compte Google.</li>
         </ul>
 
         <h2>Données enregistrées sur votre appareil</h2>
@@ -52,7 +52,7 @@ export function renderUmbravelPrivacy({ siteUrl, chatEnabled }: { siteUrl: strin
         <p>Dans l'Espace économique européen, au Royaume-Uni et en Suisse, votre choix est demandé avant toute publicité. Vous pouvez le changer dans les Paramètres du jeu avec « Choix des pubs ». Vous pouvez aussi supprimer l'identifiant publicitaire dans les réglages d'Android. L'accès à Internet sert à ces services.</p>
         <p>Utilisation des données par Google : <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">https://policies.google.com/technologies/partner-sites</a></p>
 
-        <h2>Achat « Sans pubs » (Google Play)</h2>
+        <h2>Achats intégrés (Google Play)</h2>
         <p>Le paiement est traité par Google Play. Le jeu reçoit seulement la confirmation de l'achat, pour l'activer et le restaurer. Nous n'avons jamais accès à vos coordonnées bancaires. Conditions de vente : <a href="/umbravel/conditions">https://colore-studio.fr/umbravel/conditions</a></p>
 
         <h2>Sauvegarde Google (Google Play Jeux)</h2>
@@ -85,14 +85,14 @@ export function renderUmbravelPrivacy({ siteUrl, chatEnabled }: { siteUrl: strin
     <section class="section legal" lang="en">
       <div class="container legal-inner">
         <h1>Privacy Policy — Umbravel Idle RPG</h1>
-        <p>Last updated: December 15, 2026</p>
+        <p>Last updated: December 28, 2026</p>
         <p>This policy covers the mobile game <strong>Umbravel Idle RPG</strong> (<code>com.colorestudio.umbravel</code>), published by <strong>Colore Studio</strong> (Guillaume MENDEZ, CO-LORE).</p>
 
         <h2>Summary</h2>
         <ul>
           <li>We have no game server and we receive no data about your game.</li>
           <li>The game shows Google AdMob ads, only when you choose to watch one. AdMob processes data about your device to do this.</li>
-          <li>The "Sans pubs" (no ads) purchase and the online save, both optional, go through your Google account.</li>
+          <li>The in-app purchases and the online save, both optional, go through your Google account.</li>
         </ul>
 
         <h2>Data stored on your device</h2>
@@ -116,7 +116,7 @@ export function renderUmbravelPrivacy({ siteUrl, chatEnabled }: { siteUrl: strin
         <p>In the European Economic Area, the United Kingdom and Switzerland, you are asked for your choice before any ad. You can change it in the game's settings with "Choix des pubs" (ad choices). You can also delete the advertising ID in Android settings. Internet access is used for these services.</p>
         <p>How Google uses data: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">https://policies.google.com/technologies/partner-sites</a></p>
 
-        <h2>"Sans pubs" purchase (Google Play)</h2>
+        <h2>In-app purchases (Google Play)</h2>
         <p>Google Play processes the payment. The game only receives the confirmation of the purchase, to activate and restore it. We never have access to your bank details. Terms of sale: <a href="/umbravel/conditions">https://colore-studio.fr/umbravel/conditions</a></p>
 
         <h2>Google save (Google Play Games)</h2>

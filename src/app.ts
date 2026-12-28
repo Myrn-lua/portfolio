@@ -145,7 +145,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
     return reply.type("text/html; charset=utf-8").send(renderUmbravelPrivacy({ siteUrl: config.siteUrl, chatEnabled: Boolean(assistant) }));
   });
 
-  // Conditions de vente de l'achat « Sans pubs » du jeu. Lien depuis la politique de confidentialité seulement.
+  // Conditions de vente des achats intégrés du jeu. Lien depuis la politique de confidentialité seulement.
   app.get("/umbravel/conditions", async (_request, reply) => {
     return reply.type("text/html; charset=utf-8").send(renderUmbravelTerms({ siteUrl: config.siteUrl, chatEnabled: Boolean(assistant) }));
   });
